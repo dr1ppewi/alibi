@@ -923,25 +923,32 @@ appels font la queue.
 
 ---
 
-# 11. `alibi/theme.py` — 123 lignes
+# 11. `alibi/theme.py` — jetons de design
 
 **Rôle :** tous les jetons de design. **`ui.py` ne contient aucun code
 hexadécimal.**
 
 ## 11.1 — Les couleurs
 
-```python
-PAPIER = "#E6E4DC"
-COPIE = "#DCE0DE"
-ENCRE = "#191D1C"
-CARBONE = "#2B4A63"
-TAMPON = "#A02B22"
-MACHINE = "#6A7568"
-KRAFT = "#8B7546"
+Échantillonnées sur les assets livrés, pas choisies à l'aveugle : le papier
+des textures fait `#E1CDB6`, le carbone `#C5C2BA`, le kraft de la chemise
+`#BE9467`, le rouge du tampon `#AB4837`.
 
-FILET = "#C4C2B8"          # filet fin
-FILET_FORT = "#8E8C82"     # filet fort
-PAPIER_CLAIR = "#F2EFE6"   # texte sur fond encre
+```python
+PAPIER = "#E1CDB6"
+COPIE = "#C5C2BA"
+ENCRE = "#23211E"
+CARBONE = "#2B4A63"
+TAMPON = "#AB4837"          # aplats et filets
+TAMPON_FONCE = "#85382B"    # texte du verdict
+MACHINE = "#564E45"
+KRAFT = "#BE9467"
+
+FILET = "#C0AE97"           # filet fin sur papier
+FILET_FORT = "#756753"      # filet fort, contour de fiche
+FILET_DOUX = "#BDBAB2"      # filet fin sur copie
+MARGE_ROUGE = "#A86252"     # marge rouge de la feuille
+JAUGE_ETEINTE = "#9C8E79"   # graduation éteinte du compteur
 ```
 
 Direction : « le procès-verbal ». Papier, copie carbone, machine à écrire, tampon
@@ -953,8 +960,15 @@ rouge. Chaque couleur a un rôle :
 | `COPIE` | feuille de transcription, fond des fiches |
 | `ENCRE` | texte principal |
 | `CARBONE` | **voix du joueur**, potentiel |
-| `TAMPON` | **accusation, verdict, sélection** |
+| `TAMPON` | **accusation, sélection** — aplats et filets |
+| `TAMPON_FONCE` | **texte du verdict** |
 | `MACHINE` | métadonnées, libellés |
+
+**Pourquoi deux rouges.** `TAMPON` ne fait que 3,18:1 sur la copie carbone,
+sous le seuil de 4,5:1 pour du texte. Il reste donc réservé aux aplats et aux
+filets, où le seuil est de 3:1 ; le texte du verdict prend `TAMPON_FONCE`
+(4,54:1). Même raison pour `MACHINE`, assombri de `#6E6459` à `#564E45`
+(3,25:1 → 4,59:1). Les mesures sont dans `maquette/AUDIT.md`.
 
 ## 11.2 — `rendre_dpi_aware`
 
@@ -989,165 +1003,190 @@ def choisir(candidats, taille, graisse="normal"):
 Archivo Narrow et Courier Prime ne sont pas garanties sur Windows. On prend la
 **première disponible** dans la liste, sinon la dernière (toujours présente).
 
-## 11.4 — `portrait` — la dégradation propre
+## 11.4 — `caler_echelle` — le piège du DPI
 
 ```python
-def portrait(nom: str) -> Path | None:
-    for extension in (".png", ".gif", ".jpg"):
-        chemin = DOSSIER_PORTRAITS / f"{nom}{extension}"
-        if chemin.is_file():
-            return chemin
+def caler_echelle(racine) -> None:
+    try:
+        racine.tk.call("tk", "scaling", 1.3333)
+    except Exception:
+        pass
+```
+
+Tk convertit une taille de police en points par `scaling / 72`. Sur un écran à
+125 %, `scaling` vaut 1,6683 : « Arial Narrow 9 » mesure 119 px au lieu de
+105. Toute la mise en page étant en pixels (`FICHE_L`, `GOUTTIERE`,
+`BANDEAU`), chaque libellé était 25 % trop large et se tronquait.
+
+En fixant `scaling` à 1,3333 (96 DPI), les points tombent sur la grille pour
+laquelle la vue a été dessinée. Le texte paraît un peu plus petit sur un écran
+haute densité — c'est le prix assumé d'une grille en pixels.
+
+**Ce défaut ne se voit pas sur un écran à 100 %.** Il n'a été trouvé qu'en
+capturant la fenêtre sur cet écran à 125 %.
+
+## 11.5 — `portrait` — la dégradation propre
+
+```python
+def portrait(nom, hauteur=PORTRAITS[0][1], rang=None) -> Path | None:
+    candidats = [nom]
+    if rang is not None and 0 <= rang < len(PORTRAITS_RANG):
+        candidats.append(PORTRAITS_RANG[rang])
+    for suffixe, taille in PORTRAITS:
+        if taille > hauteur:
+            continue
+        for candidat in candidats:
+            chemin = DOSSIER_PORTRAITS / f"{candidat}{suffixe}.png"
+            if chemin.is_file():
+                return chemin
     return None
 ```
 
-Renvoie `None` si le portrait n'existe pas. L'interface dessine alors un
-placeholder hachuré. **Le jeu tourne avec ou sans assets.**
+Deux raisons à cette signature :
+
+- **Tkinter ne sait pas redimensionner une image.** Le build produit donc
+  cinq hauteurs (172, 160, 140, 112, 72 px) et la vue choisit la plus grande
+  qui tient dans la fiche.
+- **Une affaire générée invente ses noms**, qui ne correspondent à aucun
+  fichier. `rang` (0–3) désigne alors le portrait de même position, pour que
+  chaque fiche reste illustrée.
+
+Renvoie `None` si rien ne correspond. L'interface dessine alors un placeholder
+hachuré. **Le jeu tourne avec ou sans assets.**
 
 ---
 
-# 12. `alibi/ui.py` — 504 lignes
+# 12. `alibi/ui.py` — la vue Tkinter
 
-**Rôle :** la vue Tkinter. **Aucune règle de jeu ici : tout passe par `Partie`.**
+**Rôle :** la vue. **Aucune règle de jeu ici : tout passe par `Partie`.**
 
-## 12.1 — `Fiche` — une carte suspect
+## 12.1 — Un seul Canvas, pas de widgets natifs
 
-```python
-class Fiche(tk.Frame):
-    def __init__(self, parent, numero, suspect, polices, commande):
-        ...
-        self.canvas = tk.Canvas(self, width=140, height=76, ...)
-        self._dessiner_portrait()
-        self.etiquette_num = tk.Label(self, text=f"{numero:02d}", ...)
-        self.nom = tk.Label(self, text=suspect.nom, ...)
-        self.role = tk.Label(self, text=suspect.role, ...)
-        self.compteur = tk.Canvas(self, height=12, ...)
-```
+La première version empilait des `Frame`, des `Label`, un `Text` et une
+`Listbox`. Le résultat ressemblait à un Tkinter par défaut : gris système,
+boutons natifs, coins arrondis. Impossible d'en faire un dossier d'enquête.
 
-Une fiche = un `Frame` avec : un `Canvas` pour le portrait, un numéro, un nom, un
-rôle, et un petit compteur de questions (5 barres).
+Tout est donc dessiné dans **un `Canvas` unique** (`rendu.Toile`). Le prix est
+un peu de géométrie ; le gain est une interface qui ressemble vraiment à un
+procès-verbal : filets d'un pixel, coins nets, ombre dure, grain de papier.
 
 ```python
-def _dessiner_portrait(self) -> None:
-    chemin = theme.portrait(self.suspect.nom)
-    if chemin is not None:
-        try:
-            self._image = tk.PhotoImage(file=str(chemin))
-            self.canvas.create_image(...)
-            return
-        except tk.TclError:
-            pass
-    # placeholder hachuré : le jeu tourne sans assets
-    self.canvas.create_rectangle(0, 0, largeur, hauteur, fill="#CFCABA", outline="")
-    for x in range(0, largeur, 7):
-        self.canvas.create_line(x, 0, x, hauteur, fill="#B4AF9F")
-    self.canvas.create_oval(52, 8, 88, 44, fill="#A9A493", outline="")
-    self.canvas.create_arc(34, 40, 106, 112, start=0, extent=180, ...)
+def _construire(self) -> None:
+    self.toile = rendu.Toile(self.racine, width=..., height=...)
+    self.toile.pack(fill="both", expand=True)
+    self.toile.lier("<Configure>", self._redessiner)
+    self.toile.lier("<Button-1>", self._clic)
+    self.toile.lier("<Motion>", self._survol)
+    self.toile.lier("<MouseWheel>", self._molette)
+    self.toile.lier("<Key>", self._touche)
+    self.toile.canvas.configure(takefocus=True)
 ```
 
-Si le portrait existe, on l'affiche. Sinon, on **dessine une silhouette hachurée**
-au Canvas. C'est la dégradation propre.
+Tout redessin part de `_redessiner()`, qui efface le canvas et redessine les
+quatre zones dans l'ordre : fond, bandeau, colonne, dossier.
+
+## 12.2 — `rendu.Toile` — les primitives
+
+`rendu.py` ne connaît que des coordonnées et des jetons de `theme.py` :
 
 ```python
-def _appliquer_etat(self) -> None:
-    if self._selectionnee:
-        self.configure(highlightbackground=theme.TAMPON, highlightthickness=2)
-        self.canvas.create_oval(66, -4, 74, 4, fill=theme.TAMPON, outline="", tags="point")
-    else:
-        self.configure(highlightbackground=theme.FILET_FORT, highlightthickness=1)
-        self.canvas.delete("point")
+def rect(self, x1, y1, x2, y2, remplissage=None, contour=None, epaisseur=1)
+def filet(self, x1, y1, x2, y2, couleur=None, epaisseur=1)
+def texte(self, x, y, contenu, police, couleur=None, ancre="nw", largeur=None)
+def ovale(self, x1, y1, x2, y2, remplissage=None, contour=None)
+def poser_image(self, x, y, chemin, ...)
 ```
 
-L'état sélectionné : filet rouge + **point rouge** en haut de la fiche. Le `tags`
-permet de supprimer le point sans redessiner tout.
-
-## 12.2 — `Application` — la fenêtre
+Plus trois mesures, indispensables parce que Tkinter n'a ni ellipsis ni
+retour à la ligne automatique :
 
 ```python
-class Application:
-    def __init__(self, racine, fournisseur, fabrique):
-        self.racine = racine
-        self.fournisseur = fournisseur
-        self.fabrique = fabrique
-        self.executeur = Executeur()
-        self.partie: Partie | None = None
-        self.occupe = False
-        self.fiches: list[Fiche] = []
-        self._polices = theme.polices(racine)
-        self._construire()
-        self.racine.after(100, self._pomper)
-        self.racine.after(1000, self._tic)
-        self.nouvelle_partie()
+def hauteur_texte(self, contenu, police, largeur) -> int   # hauteur enroulée
+def largeur_texte(self, contenu, police) -> int            # largeur d'une ligne
+def tronquer(self, contenu, police, largeur) -> str        # coupe + « … »
 ```
 
-Deux boucles `after()` :
+**Le cache d'images est obligatoire, pas une optimisation.** Tkinter détruit
+une `PhotoImage` dès que plus aucune référence Python ne la tient : sans
+`self._images`, les portraits disparaîtraient au premier ramasse-miettes.
 
-- `_pomper` toutes les **100 ms** : vide la file de résultats de l'`Executeur` ;
-- `_tic` toutes les **1000 ms** : met à jour le chrono et les compteurs.
-
-## 12.3 — La construction de l'écran
-
-Trois zones :
-
-```
-_construire_bandeau()   →  n° PV, titre, potentiel, questions, confrontations, temps
-_construire_colonne()   →  fiches, boutons, palmarès, aide
-_construire_dossier()   →  transcription, champ de saisie
-```
-
-**Le bandeau** utilise `grid` avec `columnconfigure(1, weight=1)` : le titre
-absorbe la place restante, les stats gardent leur taille.
-
-**La colonne** a un commentaire important :
+## 12.3 — La colonne gauche, dessinée du bas vers le haut
 
 ```python
-# Ordre de pack = ordre d'allocation. Les blocs ancrés en bas sont
-# packés AVANT la grille : ils gardent leur hauteur naturelle, et la
-# grille absorbe ce qui reste. Dans l'autre sens, Tk écrasait les
-# boutons quand la fenêtre était courte.
+def _dessiner_colonne(self, hauteur: int) -> None:
+    bas = hauteur - 14
+    # palmarès, puis aide, puis boutons : ancrés en bas, ils gardent leur
+    # hauteur naturelle. Les fiches prennent ce qui reste.
+    ...
+    place = bas - haut_dispo - theme.ECART_FICHE
+    hauteur_fiche = max(theme.FICHE_H_MIN, min(theme.FICHE_H, place // 2))
 ```
 
-C'est un piège classique de Tkinter : `pack` alloue dans l'ordre d'appel. Si on
-packe la grille d'abord, elle prend toute la place et écrase les boutons.
+C'est l'équivalent du piège de `pack` de la version précédente : si on dessine
+les fiches d'abord, elles occupent tout et les boutons sortent de la fenêtre.
+En partant du bas, les blocs ancrés gardent leur hauteur et les fiches
+s'adaptent.
 
-**La grille défile** : un `Canvas` avec une `Frame` à l'intérieur, et un
-`scrollregion` mis à jour à chaque redimensionnement. Sur une fenêtre courte, les
-fiches 03 et 04 restent atteignables.
+Les hauteurs ne sont **jamais supposées** : le palmarès est mesuré avec
+`hauteur_texte`, et son préfixe avec `largeur_texte`. À 12 px par ligne
+supposés, il débordait de la colonne — Courier New 9 fait 17 px.
 
-## 12.4 — La transcription
+## 12.4 — La fiche suspect, en deux régimes
+
+Au-dessus de `FICHE_H_DEUX_LIGNES` (180 px), la fiche est une photo pleine
+largeur avec son étiquette de papier dessous. En dessous — c'est-à-dire à la
+taille minimale de fenêtre — le portrait n'a plus que 72 px : on prend le
+bandeau cadré sur les yeux, et le nom passe sous le bandeau.
 
 ```python
-def _dire(self, auteur: str, texte: str, tag: str = "systeme") -> None:
-    self.zone.configure(state="normal")
-    self.zone.insert("end", f"{auteur.upper()}\n", ("auteur",))
-    self.zone.insert("end", f"{texte}\n\n", (tag, "gouttiere"))
-    self.zone.configure(state="disabled")
-    self.zone.see("end")
+avec_photo = hauteur >= theme.FICHE_H_DEUX_LIGNES
+if avec_photo:
+    portrait = theme.portrait(suspect.nom, hauteur_portrait, rang=numero - 1)
+    ...
+else:
+    self._fiche_courte(x, y, numero, suspect, hauteur)
 ```
 
-Un `Text` en lecture seule (`state="disabled"`), avec des **tags** pour la
-couleur et la mise en forme :
+Le **rôle est mesuré**, pas supposé : une affaire générée peut en inventer un
+de trois lignes. Le bloc est ancré par le bas (`ancre="sw"`), donc il ne
+déborde jamais du carton.
+
+Le **compteur de questions** affiche cinq traits jusqu'à cinq, puis le nombre
+en chiffres : le jeu ne plafonne pas les questions, seulement le score.
+
+## 12.5 — La transcription, et l'absence de région de découpe
+
+Tkinter n'a **pas de région de découpe**. Impossible de dessiner un texte qui
+s'arrête net au bord d'une zone.
+
+La solution : dessiner les lignes **sans limite**, puis peindre deux bandes
+opaques de la couleur de la copie carbone par-dessus — l'en-tête et le champ
+de saisie. C'est ce qui donne un vrai défilement, sans trou au début de la
+feuille.
 
 ```python
-COULEURS_AUTEUR = {"vous": theme.CARBONE, "suspect": theme.ENCRE,
-                   "scene": theme.MACHINE, "systeme": theme.MACHINE,
-                   "verdict": theme.TAMPON}
+# --- lignes, dessinées sans limite
+self._dessiner_transcription(gauche + 16, zone_haut, droite - 16, zone_bas)
+# --- bandes de découpe : en-tête et champ de saisie
+self.toile.rect(gauche + 1, haut + 1, droite - 1, zone_haut, theme.COPIE)
+self.toile.rect(gauche + 1, zone_bas, droite - 1, bas - 1, theme.COPIE)
 ```
 
-La **gouttière** : `lmargin1` et `lmargin2` à 104 px, pour que le texte soit
-aligné sur une colonne fixe à droite de l'auteur. C'est ce qui donne l'effet
-« procès-verbal ».
+Le **défilement est calé sur un début de ligne** : en haut de course on saute
+des lignes entières, en bas de course on remonte depuis la fin. Sans cela, la
+première ligne visible était coupée en deux par la bande de découpe.
 
-## 12.5 — Le flux d'une action
+## 12.6 — Le flux d'une action
 
 ```python
 def envoyer(self) -> None:
     if self.occupe or not self.partie or self.partie.finie:
         return
-    question = self.champ.get().strip()
+    question = self._champ.strip()
     noms = self._selection(1)
     if not question or not noms:
         return
-    self.champ.delete(0, "end")
+    self._champ = ""
     nom = noms[0]
     self._dire("Vous", question, "vous")
     self._occupe(True)
@@ -1163,7 +1202,7 @@ Le schéma complet :
 1. vérifier (occupé ? partie finie ?)
 2. lire le champ + la sélection
 3. vider le champ, afficher la question
-4. _occupe(True)  →  désactive les boutons, le champ, affiche "…"
+4. _occupe(True)  →  le bouton affiche "…", le champ est ignoré
 5. soumettre au thread ouvrier
    ...
 6. _pomper() reçoit le résultat  →  _occupe(False)  →  callback
@@ -1175,7 +1214,7 @@ appelé. C'est le thread ouvrier qui l'appelle. Si on écrivait
 `self.partie.interroger(nom, question)`, l'appel se ferait dans le thread UI et
 gèlerait la fenêtre.
 
-## 12.6 — `accuser`
+## 12.7 — `accuser`
 
 ```python
 def accuser(self) -> None:
@@ -1191,8 +1230,33 @@ def accuser(self) -> None:
 L'accusation est **synchrone** : pas d'appel réseau, donc pas besoin du thread
 ouvrier. Le verdict s'affiche immédiatement, en rouge tampon.
 
+Le **tampon** occupe une bande réservée au bas de la feuille : posé en
+surimpression, il recouvrait la ligne de verdict et le nom du coupable était
+illisible.
+
 **Ce qu'il ne fait pas :** aucune règle. Il ne calcule pas le score, il ne
 décide pas qui est coupable. Il appelle `Partie` et affiche le résultat.
+
+## 12.8 — Le champ de saisie, et sa limite
+
+Le champ n'est pas un widget : c'est une chaîne (`self._champ`) dessinée à la
+main, alimentée par `_touche()`.
+
+```python
+def _touche(self, evenement) -> None:
+    if evenement.keysym == "Return":
+        self.envoyer()
+    elif evenement.keysym == "BackSpace":
+        self._champ = self._champ[:-1]
+    elif evenement.keysym == "Escape":
+        self.selection.clear()
+    elif len(evenement.char) == 1 and evenement.char.isprintable():
+        self._champ += evenement.char
+```
+
+**Sa limite :** pas de collage (Ctrl+V), pas de flèches, pas de sélection, pas
+d'IME. C'est le premier point à reprendre pour le confort de jeu — voir
+`maquette/AUDIT.md` §3.1.
 
 ---
 

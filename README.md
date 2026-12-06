@@ -80,18 +80,25 @@ C'est ce qui rend le moteur testable sans fenêtre ni réseau.
 | `palmares.py` | top 10 persistant |
 | `executeur.py` | un thread ouvrier + deux queues |
 | `theme.py` | jetons de design : couleurs, polices, métriques, DPI |
-| `ui.py` | vue Tkinter |
+| `rendu.py` | primitives de dessin sur Canvas + cache d'images |
+| `ui.py` | vue Tkinter, un seul Canvas |
 | `__main__.py` | argparse + câblage |
 
 ## Interface
 
 Direction « le procès-verbal » : papier, copie carbone, fiches cartonnées,
 tampon rouge. La maquette de référence est [`maquette/alibi.html`](maquette/alibi.html),
-les prompts d'assets dans [`maquette/PROMPTS.md`](maquette/PROMPTS.md).
+les prompts d'assets dans [`maquette/PROMPTS.md`](maquette/PROMPTS.md), et
+l'audit de la refonte dans [`maquette/AUDIT.md`](maquette/AUDIT.md).
+
+Tout est dessiné dans un `Canvas` unique : Tkinter ne sait pas faire de filets
+d'un pixel, de coins nets ni de transparence, et les widgets natifs imposent
+leur propre chrome.
 
 L'interface tourne sans aucun asset : les portraits sont remplacés par un
-placeholder hachuré. Déposer des images dans `assets/portraits/` nommées
-`<nom du suspect>.png` les fait apparaître automatiquement.
+placeholder hachuré. Les assets livrés sont préparés par
+`outils/preparer_assets.py` (Pillow, build uniquement — le jeu n'a aucune
+dépendance) et versionnés dans `assets/`.
 
 ## Barème
 

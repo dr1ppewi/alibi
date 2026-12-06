@@ -34,19 +34,34 @@ photocopiée. Tout le reste reste calme, en filets fins, sans ombre ni arrondi.
 
 ### Couleurs
 
+Échantillonnées sur les assets livrés, pas choisies à l'aveugle. Les valeurs
+ci-dessous sont celles de `alibi/theme.py`, la source de vérité.
+
 | Nom | Hex | Usage |
 | --- | --- | --- |
-| `papier` | `#E6E4DC` | Fond général, grain de papier |
-| `copie` | `#DCE0DE` | Feuille de transcription, fond des fiches |
-| `encre` | `#191D1C` | Texte principal, filets forts |
+| `papier` | `#E1CDB6` | Fond général, grain de papier |
+| `papier_clair` | `#EFE2D0` | Papier sous lumière |
+| `copie` | `#C5C2BA` | Feuille de transcription, fond des fiches |
+| `copie_clair` | `#D2CFC8` | Fiche survolée |
+| `encre` | `#23211E` | Texte principal, filets forts |
 | `carbone` | `#2B4A63` | Voix du joueur, potentiel, compteurs actifs |
-| `tampon` | `#A02B22` | Accusation, verdict, sélection active |
-| `machine` | `#6A7568` | Métadonnées, libellés, texte secondaire |
-| `dossier` | `#8B7546` | Kraft — onglets, séparateurs de section |
+| `tampon` | `#AB4837` | Aplats et filets du tampon, sélection active |
+| `tampon_fonce` | `#85382B` | Texte du verdict (4,54:1 sur la copie) |
+| `machine` | `#564E45` | Métadonnées, libellés, texte secondaire |
+| `kraft` | `#BE9467` | Chemise — bandeau d'en-tête |
+| `filet` | `#C0AE97` | Filet fin sur papier |
+| `filet_fort` | `#756753` | Filet fort, contour de fiche (3,09:1) |
+| `filet_doux` | `#BDBAB2` | Filet fin sur copie carbone |
+| `marge_rouge` | `#A86252` | Marge rouge de la feuille |
+| `jauge_eteinte` | `#9C8E79` | Graduation éteinte du compteur |
 
-Filets : `rgba(25,29,28,.20)` (fin) et `rgba(25,29,28,.52)` (fort).
 Aucun dégradé, aucune ombre douce. Une seule ombre dure : `3px 3px 0` sous la fiche
 sélectionnée, comme un carton qui se soulève.
+
+**Contrastes.** Tous les textes atteignent 4,5:1 sur leur fond réel, et les
+contours de contrôle 3:1 (WCAG 1.4.11). Le rouge `tampon` ne fait que 3,18:1
+sur la copie carbone : il reste réservé aux aplats, et le texte du verdict
+prend `tampon_fonce`. Détail des mesures dans [`AUDIT.md`](AUDIT.md).
 
 ### Typographie
 
@@ -63,23 +78,34 @@ didascalies de scène.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ PV N° 0042 │ AFFAIRE EN COURS          │ POTENTIEL  QUESTIONS │
-│            │ Le piano du troisième…    │   880      03        │
-├────────────┴───────────────────────────┴──────────────────────┤
-│ FICHES            4 SUSPECTS │ TRANSCRIPTION      M. FERRAND │
+│ ALIBI │ PV N° 0042 │ Le piano du troisième…  │ POTENTIEL …   │
+├──────────────────────────────┬───────────────────────────────┤
+│ FICHES          4 SUSPECTS   │ TRANSCRIPTION      M. FERRAND │
+│ ┌────┐ ┌────┐                │  SYSTÈME  L'IA invente…       │
+│ │ 01 │ │ 02 │                │  VOUS     Pourquoi la clé…    │
+│ └────┘ └────┘                │  HÉLÈNE   Je ne sais pas…     │
 │ ┌────┐ ┌────┐                │                               │
-│ │ 01 │ │ 02 │                │  SYSTÈME  L'IA invente…       │
-│ └────┘ └────┘                │  VOUS     Pourquoi la clé…    │
-│ ┌────┐ ┌────┐                │  HÉLÈNE   Je ne sais pas…     │
 │ │ 03 │ │ 04 │                │                               │
-│ └────┘ └────┘                │                               │
-│ [CONFRONTER]                 ├───────────────────────────────┤
-│ [ACCUSER]                    │ > Pose ta question…  [ENVOYER]│
+│ └────┘ └────┘                ├───────────────────────────────┤
+│ [CONFRONTER]                 │ > Pose ta question…  [ENVOYER]│
+│ [ACCUSER]                    │                               │
+│ [NOUVELLE AFFAIRE]           │                               │
+│ aide · palmarès              │                               │
 └──────────────────────────────┴───────────────────────────────┘
 ```
 
-Colonne gauche fixe 326 px, dossier extensible. En dessous de 900 px, les fiches
-passent en une rangée de quatre au-dessus de la transcription.
+Colonne gauche fixe **380 px** (2 × 160 + 8 + 2 × 26), dossier extensible.
+Gouttière d'auteur **132 px** en Tkinter, 116 px dans la maquette HTML — la
+différence vient de la police : Archivo Narrow est plus étroite qu'Arial
+Narrow, et « BERTRAND MALICORNE » mesure 120 px en Tkinter.
+
+Fenêtre minimale 900 × 660. En dessous de 980 px de large, la maquette HTML
+passe les fiches en rangée au-dessus de la transcription ; la vue Tkinter,
+elle, ne descend pas sous 900 px et garde sa colonne.
+
+**Piège à retenir** : toute largeur mesurée dans la maquette HTML doit être
+re-mesurée en Tkinter. Les deux moteurs ne donnent pas les mêmes métriques
+pour une même famille de polices.
 
 ### Micro-états
 
@@ -154,14 +180,14 @@ text, watermark, logo, frame, border, blurry, low contrast
 ```
 Extreme close-up of aged off-white paper, subtle fibre grain, faint foxing spots,
 very low contrast, evenly lit, no shadows, seamless tileable texture,
-muted warm grey #E6E4DC, 1:1
+muted warm beige #E1CDB6, 1:1
 --ar 1:1 --tile --s 50
 ```
 
 Variante « copie carbone » pour la feuille de transcription :
 
 ```
-Extreme close-up of a carbon-copy sheet, cool grey-green #DCE0DE, faint
+Extreme close-up of a carbon-copy sheet, cool grey #C5C2BA, faint
 typewriter ghosting, thin horizontal ruled lines barely visible, seamless
 tileable, very low contrast, 1:1
 --ar 1:1 --tile --s 50
@@ -237,16 +263,16 @@ type, index cards, rubber stamps. Not a "dark detective" cliché: no neon, no
 film-noir gradients, no glassmorphism.
 
 Constraints:
-- Palette: paper #E6E4DC, carbon copy #DCE0DE, ink #191D1C, carbon blue #2B4A63,
-  stamp red #A02B22, machine grey #6A7568, kraft #8B7546.
+- Palette: paper #E1CDB6, carbon copy #C5C2BA, ink #23211E, carbon blue #2B4A63,
+  stamp red #AB4837, machine grey #564E45, kraft #BE9467.
 - Type: Archivo Narrow for labels and headings (uppercase, tracked .12em),
   Courier Prime for the transcript and all numbers.
 - Zero border-radius, zero soft shadow. One hard offset shadow only on the
   selected card.
-- Layout: fixed 326px left column with four suspect cards in a 2x2 grid
+- Layout: fixed 380px left column with four suspect cards in a 2x2 grid
   (photo, name, role, question tally), then three full-width buttons
   (Confronter / Accuser / Nouvelle affaire). Right side: a transcript sheet with
-  a 104px author gutter (SYSTÈME, VOUS, HÉLÈNE…) and a single-line input at the
+  a 116px author gutter (SYSTÈME, VOUS, HÉLÈNE…) and a single-line input at the
   bottom with a ">" prompt.
 - Header: case number, case title, location and time, then four stats
   (Potentiel, Questions, Confrontations, Temps) in tabular figures.
@@ -326,15 +352,33 @@ gratuitement avec une image `PhotoImage` en fond.
 Polices : Archivo Narrow et Courier Prime ne sont pas garanties sur Windows.
 Prévoir une chaîne de repli `("Archivo Narrow", "Arial Narrow", "Segoe UI")` et
 `("Courier Prime", "Courier New", "Consolas")`, et charger les `.ttf` depuis
-`assets/` avec `tkinter.font.Font` si présents.
+`assets/polices/` avec `AddFontResourceExW` si présents.
+
+**Le piège du DPI.** Tk convertit une taille en points par `scaling / 72`. Sur
+un écran à 125 %, `scaling` vaut 1,6683 : « Arial Narrow 9 » mesure 119 px au
+lieu de 105, et toute la grille en pixels déborde. `theme.caler_echelle()` fixe
+`tk scaling` à 1,3333 avant de construire les polices. Sans cela, chaque
+libellé est 25 % trop large sur un écran haute densité — et le défaut ne se
+voit pas sur un écran à 100 %.
 
 ---
 
-## 6. Ce qu'il reste à produire
+## 6. État de production
 
-- [ ] Les 4 portraits (prompts §3.1) → `assets/portraits/`
-- [ ] La texture de papier (§3.2) → `assets/textures/papier.png`
-- [ ] Le wordmark (§3.3) → `assets/logo/alibi.png`
-- [ ] Les 6 icônes (§3.5) → `assets/icones/`
-- [ ] Une illustration par lieu d'affaire (§3.4) → `assets/ambiances/`
-- [ ] L'implémentation Tkinter (option 2, §5)
+Tout ce qui suit est produit et versionné dans `assets/`, par
+`outils/preparer_assets.py` (Pillow, build uniquement — le jeu n'a aucune
+dépendance).
+
+- [x] Les 4 portraits (§3.1) → `assets/portraits/`, 6 variantes chacun
+      (172, 160, 140, 112, 72 px et un bandeau 158 × 72 cadré sur les yeux)
+- [x] Les textures de papier (§3.2) → `assets/textures/`, pavées en miroir
+- [x] Le wordmark et les tampons (§3.3) → `assets/logo/`, dont une variante
+      composée sur le gris de la copie pour se poser sans rectangle visible
+- [x] Les 6 icônes (§3.5) → `assets/icones/` — **produites mais non employées**
+- [x] Une illustration par lieu (§3.4) → `assets/ambiances/` — **produites mais
+      non employées**
+- [x] L'implémentation Tkinter (option 2, §5) → `alibi/ui.py`, `rendu.py`,
+      `theme.py`
+
+Les deux lignes en gras sont les seuls restes : soit on les emploie, soit on
+cesse de les produire. Voir [`AUDIT.md`](AUDIT.md) §3.5.
