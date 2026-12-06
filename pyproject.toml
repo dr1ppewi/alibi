@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alibi"
+version = "1.0.0"
+description = "Jeu de déduction : une IA invente une affaire criminelle et incarne les suspects."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ALIBI" }]
+keywords = ["jeu", "déduction", "policier", "tkinter", "llm"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Environment :: X11 Applications",
+    "Natural Language :: French",
+    "Topic :: Games/Entertainment :: Puzzle Games",
+]
+dependencies = []
+
+[project.scripts]
+alibi = "alibi.__main__:cli"
+
+[project.optional-dependencies]
+dev = ["build"]
+
+[tool.setuptools]
+packages = ["alibi"]
+
+[tool.setuptools.package-data]
+alibi = ["affaires_demo.json"]

@@ -1,0 +1,506 @@
+[
+ {
+  "titre": "Le piano du troisième étage",
+  "lieu": "Un conservatoire de musique, à Lyon",
+  "victime": "Monsieur Ferrand, concierge du bâtiment",
+  "heure": "Peu après minuit, un mardi de novembre",
+  "resume": "Monsieur Ferrand est retrouvé sans vie au pied de l'escalier de service. La porte de la salle 12, fermée à clé chaque soir, était ouverte. Personne n'a entendu la chute, mais tout le monde a entendu le piano.",
+  "coupable": "Hélène Vasseur",
+  "suspects": [
+   {
+    "nom": "Hélène Vasseur",
+    "role": "professeure de piano",
+    "personnalite": "Précise, sèche, obsédée par les horaires. Elle parle comme elle joue : sans une note de trop.",
+    "alibi": "Elle affirme être restée dans la salle 12 à répéter jusqu'à une heure du matin.",
+    "secret": "Elle donnait des cours particuliers payés en liquide, sans les déclarer au conservatoire.",
+    "sait": "Elle a vu la clé de la salle 12 posée sur le rebord de la fenêtre du couloir, alors qu'elle devrait être au tableau."
+   },
+   {
+    "nom": "Bastien Roux",
+    "role": "élève de percussions",
+    "personnalite": "Bavard, maladroit, toujours au mauvais endroit au mauvais moment.",
+    "alibi": "Il dit avoir fumé sur le toit avec un ami qui n'est pas venu ce soir-là.",
+    "secret": "Il a cassé un timbale la semaine dernière et a caché les morceaux dans le local de ménage.",
+    "sait": "Il a entendu deux personnes se disputer dans l'escalier de service vers minuit et quart."
+   },
+   {
+    "nom": "Nadia Belkacem",
+    "role": "administratrice",
+    "personnalite": "Chaleureuse en surface, comptable dans l'âme. Elle sourit en vérifiant les chiffres.",
+    "alibi": "Elle était dans son bureau à classer des dossiers, portes fermées.",
+    "secret": "Elle a signé une facture de réparation pour un piano qui n'a jamais été réparé.",
+    "sait": "Elle a vu de la lumière dans la salle 12 à minuit moins le quart, alors que le bâtiment devait être vide."
+   },
+   {
+    "nom": "Gaspard Lenoir",
+    "role": "gardien de nuit",
+    "personnalite": "Lent, méfiant, persuadé que tout le monde triche.",
+    "alibi": "Il faisait sa ronde habituelle, du rez-de-chaussée au troisième étage.",
+    "secret": "Il dort une heure par nuit dans le vestiaire et note des heures de ronde qu'il n'a pas faites.",
+    "sait": "Il a trouvé une tasse de café encore tiède sur le bureau de l'administratrice à une heure du matin."
+   }
+  ]
+ },
+ {
+  "titre": "La chambre froide",
+  "lieu": "Un restaurant de bord de mer, en Bretagne, hors saison",
+  "victime": "Madame Le Gall, propriétaire",
+  "heure": "Vers vingt-trois heures, un soir de fermeture",
+  "resume": "Madame Le Gall est retrouvée dans sa chambre froide, la porte refermée de l'extérieur. Le service était terminé, la caisse ouverte, et la mer était trop grosse pour qu'un inconnu soit venu du port.",
+  "coupable": "Yann Kerdraon",
+  "suspects": [
+   {
+    "nom": "Yann Kerdraon",
+    "role": "chef de cuisine",
+    "personnalite": "Autoritaire, passionné, incapable de reconnaître une erreur devant son équipe.",
+    "alibi": "Il jure être parti à vingt-deux heures trente, avant la fermeture.",
+    "secret": "Il commandait du poisson chez un fournisseur sans facture, pour arrondir ses fins de mois.",
+    "sait": "Il a vu la porte de la chambre froide déjà entrouverte quand il a rangé ses couteaux, bien avant la fermeture."
+   },
+   {
+    "nom": "Solène Marchand",
+    "role": "serveuse",
+    "personnalite": "Douce, épuisée, elle rit quand elle est gênée.",
+    "alibi": "Elle était dehors à fumer, adossée au mur du fond.",
+    "secret": "Elle a emprunté deux cents euros dans la caisse la semaine dernière et n'a pas remboursé.",
+    "sait": "Elle a entendu la porte de la chambre froide claquer deux fois, à quelques minutes d'intervalle."
+   },
+   {
+    "nom": "Théo Bréhat",
+    "role": "plongeur",
+    "personnalite": "Silencieux, efficace, il répond toujours par une phrase de trois mots.",
+    "alibi": "Il lavait la vaisselle jusqu'à vingt-trois heures, seul dans la plonge.",
+    "secret": "Il a menti sur son âge pour être embauché et craint un contrôle.",
+    "sait": "Il a vu une silhouette en veste blanche sortir de la cuisine par la porte de service vers vingt-deux heures quarante."
+   },
+   {
+    "nom": "Armelle Tanguy",
+    "role": "comptable du restaurant",
+    "personnalite": "Minutieuse, nerveuse, elle vérifie deux fois chaque addition.",
+    "alibi": "Elle était dans le bureau du premier étage à préparer la paie.",
+    "secret": "Elle a découvert un trou de plusieurs milliers d'euros et n'en a parlé à personne.",
+    "sait": "Elle a vu la caisse ouverte et vide à vingt-deux heures cinquante, alors qu'elle l'avait comptée une heure plus tôt."
+   }
+  ]
+ },
+ {
+  "titre": "Le Sang des vendanges",
+  "lieu": "Le chai d'un domaine viticole bourguignon, en Côte-d'Or",
+  "victime": "Édouard Vasseur, propriétaire du domaine",
+  "heure": "Nuit du 14 au 15 septembre 1934",
+  "resume": "Au domaine des Trois-Clochers, Édouard Vasseur est retrouvé sans vie dans la cuverie, un verre de sa propre récolte à la main. La veille, il avait déshérité la femme qu'il abandonna vingt ans plus tôt.",
+  "coupable": "Lucie Ferrand",
+  "suspects": [
+   {
+    "nom": "Henri Delcourt",
+    "role": "régisseur du domaine",
+    "personnalite": "Régisseur méthodique, taiseux, loyal en apparence, rongé par les dettes.",
+    "alibi": "Il dormait dans la loge, et son chien n'a aboyé qu'une fois, vers trois heures.",
+    "secret": "Il détournait quelques hectolitres pour sa vieille mère malade.",
+    "sait": "Il a vu Lucie sortir de la cuverie à deux heures du matin."
+   },
+   {
+    "nom": "Lucie Ferrand",
+    "role": "maîtresse de chai",
+    "personnalite": "Froide, précise, élégante, elle parle des vendanges comme d'une bataille.",
+    "alibi": "Elle affirme avoir rangé les registres de cave jusqu'à l'aube, seule, porte verrouillée.",
+    "secret": "Par jalousie de jeunesse, elle a versé du sulfate dans la barrique d'Édouard.",
+    "sait": "Une tache de moût fraîche marquait sa manche, après la fin des vendanges."
+   },
+   {
+    "nom": "Auguste Béraud",
+    "role": "notaire de la famille",
+    "personnalite": "Notaire cérémonieux, obsédé par les formes, les cachets et les héritages.",
+    "alibi": "Il relisait le contrat de vente au bureau, avec une lampe et deux témoins.",
+    "secret": "Il avait falsifié une date sur un acte de vente, dix ans plus tôt.",
+    "sait": "Le testament signé la veille déshéritait Lucie au profit d'un neveu."
+   },
+   {
+    "nom": "Jeanne Roussel",
+    "role": "journaliste venue de Paris",
+    "personnalite": "Curieuse, insolente, elle note tout dans un carnet noir.",
+    "alibi": "Elle écrivait dans sa chambre d'hôte, à l'auberge du village, jusqu'à minuit passé.",
+    "secret": "Elle enquêtait sous un faux nom, sans carte de presse.",
+    "sait": "Sa pellicule montre une silhouette en tablier près du pressoir, à minuit."
+   }
+  ]
+ },
+ {
+  "titre": "Le Silence des Rayons",
+  "lieu": "La bibliothèque universitaire, salle des fonds anciens",
+  "victime": "Aurélien Cassegrain",
+  "heure": "Un soir de novembre 1946, après la fermeture",
+  "resume": "Dans la salle des fonds anciens, Aurélien Cassegrain est retrouvé sans vie entre deux rayonnages, une lampe encore allumée. Quatre habitués de la bibliothèque mentent sur leur soirée, et chacun cache un secret de famille.",
+  "coupable": "Gaston Rivière",
+  "suspects": [
+   {
+    "nom": "Hélène Mauvoisin",
+    "role": "Étudiante en histoire",
+    "personnalite": "Étudiante brillante et inquiète, elle observe tout sans jamais lever les yeux.",
+    "alibi": "Elle affirme avoir révisé au réfectoire jusqu'à minuit, vue par deux camarades.",
+    "secret": "Elle cache qu'elle a volé un livre rare pour payer les soins de sa mère.",
+    "sait": "Elle a vu une lampe de poche descendre vers la réserve à 21 h 10."
+   },
+   {
+    "nom": "Raoul Delcourt",
+    "role": "Gardien de nuit",
+    "personnalite": "Ancien résistant taciturne, il parle peu et note tout dans un carnet.",
+    "alibi": "Il dit avoir fait sa ronde des caves de 21 h à 22 h, seul.",
+    "secret": "Il dissimule son analphabétisme et fait remplir ses rapports par un ami.",
+    "sait": "Le registre d'entrée porte une signature grattée à l'encre bleue."
+   },
+   {
+    "nom": "Bertrand Vasseur",
+    "role": "Bibliothécaire en chef du fonds ancien",
+    "personnalite": "Vieux bibliothécaire méticuleux, obsédé par l'ordre et les registres.",
+    "alibi": "Il prétend être resté au bureau du directeur pour classer des factures.",
+    "secret": "Il détourne discrètement des fonds pour restaurer la toiture de la bibliothèque.",
+    "sait": "Une tasse de thé renversée près du bureau, encore tiède à 22 h."
+   },
+   {
+    "nom": "Gaston Rivière",
+    "role": "Professeur de paléographie",
+    "personnalite": "Érudit élégant et sec, il corrige les autres avec une politesse glaciale.",
+    "alibi": "Il jure avoir dîné chez lui, à deux rues, jusqu'à 22 h.",
+    "secret": "Il est le fils caché de la victime et a brûlé l'acte de naissance.",
+    "sait": "Ses gants sentent le vernis des fiches et sa manche est poudrée de poussière."
+   }
+  ]
+ },
+ {
+  "titre": "Brevet volé sous le chapiteau",
+  "lieu": "Cirque itinérant sur la place de Nîmes, années 1970",
+  "victime": "Gustave Lemaire, propriétaire et inventeur",
+  "heure": "Nuit du 12 au 13 juin, vers 23 h",
+  "resume": "Au petit matin, Gustave Lemaire découvre que le brevet de son trapèze de sécurité a disparu du coffre de sa roulotte. La veille, tout le cirque fêtait la dernière représentation et chacun jure n'avoir rien vu.",
+  "coupable": "Anselme Roux",
+  "suspects": [
+   {
+    "nom": "Marceline Duval",
+    "role": "écuyère du numéro équestre",
+    "personnalite": "Autoritaire et superstitieuse, elle ne parle qu'à ses chevaux.",
+    "alibi": "Elle répétait sa voltige sous le chapiteau jusqu'à minuit, seule.",
+    "secret": "Elle cache un poulain dans l'écurie, sans autorisation.",
+    "sait": "Elle a vu une lampe torche près de la roulotte-atelier vers 23 h."
+   },
+   {
+    "nom": "Anselme Roux",
+    "role": "chef machiniste du chapiteau",
+    "personnalite": "Méticuleux et endetté, il vérifie chaque câble trois fois.",
+    "alibi": "Il réparait la passerelle des acrobates et n'a rien entendu.",
+    "secret": "Il a promis le brevet à un industriel de Lyon contre une grosse somme.",
+    "sait": "Il jure que la clé de l'atelier n'a jamais quitté sa poche."
+   },
+   {
+    "nom": "Prosper Vasseur",
+    "role": "avaleur de sabres et bonimenteur",
+    "personnalite": "Bavard et cabotin, il adore être le centre du monde.",
+    "alibi": "Il buvait un verre à la buvette jusqu'à une heure avancée.",
+    "secret": "Il écrit en cachette des poèmes pour la caissière du cirque.",
+    "sait": "Il a entendu claquer la porte de la roulotte-atelier vers 23 h 10."
+   },
+   {
+    "nom": "Léonie Fabre",
+    "role": "cartomancienne de la baraque",
+    "personnalite": "Douce et observatrice, elle devine les mensonges avant les autres.",
+    "alibi": "Elle rangeait ses cartes dans sa baraque, rideau tiré.",
+    "secret": "Elle fait payer des consultations sans déclarer un centime au fisc.",
+    "sait": "Elle a remarqué une tache de graisse sur le registre des brevets."
+   }
+  ]
+ },
+ {
+  "titre": "Ondes mortes",
+  "lieu": "Studio 3 d'une radio locale, un soir de grève",
+  "victime": "Hélène Ferrand, directrice d'antenne",
+  "heure": "Jeudi 14 novembre 1996, 22 h 40",
+  "resume": "La directrice d'antenne est retrouvée sans vie dans le studio 3, juste avant le flash de minuit. La porte était fermée de l'intérieur et la bande du journal a disparu.",
+  "coupable": "Michel Aubry",
+  "suspects": [
+   {
+    "nom": "Bertrand Kessler",
+    "role": "Animateur vedette du matin",
+    "personnalite": "Grande gueule généreuse, incapable de tenir un secret plus d'une heure.",
+    "alibi": "Il affirme avoir enregistré une interview dans le studio 1 jusqu'à vingt-trois heures.",
+    "secret": "Il a payé un technicien pour retoucher sa voix sur les bandes.",
+    "sait": "Il a vu la lumière rouge du studio 3 s'éteindre à 22 h 35."
+   },
+   {
+    "nom": "Fabienne Roussel",
+    "role": "Ingénieure du son plateau",
+    "personnalite": "Méticuleuse, silencieuse, elle note tout dans un carnet noir.",
+    "alibi": "Elle réparait une bande magnétique dans la cabine technique, seule, jusqu'à minuit.",
+    "secret": "Elle enregistre en cachette les colères du directeur pour se protéger.",
+    "sait": "Une tache de café fraîche marquait la console du studio 3."
+   },
+   {
+    "nom": "Michel Aubry",
+    "role": "Directeur des programmes adjoint",
+    "personnalite": "Ambitieux, élégant, il sourit toujours avant de contredire quelqu'un.",
+    "alibi": "Il dînait avec un annonceur au restaurant du coin jusqu'à vingt-trois heures trente.",
+    "secret": "Il a emporté la bande du journal pour effacer la voix de la victime.",
+    "sait": "Il a entendu deux portes claquer vers 22 h 45 dans le couloir."
+   },
+   {
+    "nom": "Sylvie Marchand",
+    "role": "Standardiste de la rédaction",
+    "personnalite": "Curieuse et bavarde, elle connaît tous les horaires de la maison.",
+    "alibi": "Elle triait les cassettes des auditeurs au secrétariat, portes ouvertes, jusqu'à 23 h.",
+    "secret": "Elle a fait semblant d'être malade lundi pour assister à un mariage.",
+    "sait": "Le badge de la victime a été retrouvé sous le bureau du directeur."
+   }
+  ]
+ },
+ {
+  "titre": "Marée noire sur les quais",
+  "lieu": "Port de pêche de Douarnenez, Finistère",
+  "victime": "Yann Le Guen, patron de chalutier",
+  "heure": "Un mardi de novembre, vers 23 h",
+  "resume": "Le corps de Yann Le Guen est retrouvé sous le ponton, noyé à marée haute. Une dette de jeu contractée auprès de paris clandestins semble avoir précipité sa fin.",
+  "coupable": "Gaël Morvan",
+  "suspects": [
+   {
+    "nom": "Gaël Morvan",
+    "role": "tenancier du bar des Quais",
+    "personnalite": "Bavard, généreux en apparence, rongé par les dettes.",
+    "alibi": "Il affirme avoir fermé le bar à minuit et être rentré seul à pied.",
+    "secret": "Il tenait une table de poker clandestine où la victime lui devait douze mille euros.",
+    "sait": "Le registre du bar montre une ardoise de la victime déchirée le soir du drame."
+   },
+   {
+    "nom": "Annaïc Le Bris",
+    "role": "patronne de la criée",
+    "personnalite": "Froide, méthodique, jamais un mot plus haut que l'autre.",
+    "alibi": "Elle dit avoir supervisé la vente du matin depuis son bureau vitré.",
+    "secret": "Elle cache à son équipe un projet de vente du site à un groupe.",
+    "sait": "Une caisse de poisson déplacée dans la criée ne correspond à aucune livraison."
+   },
+   {
+    "nom": "Loïc Kerjean",
+    "role": "mécanicien du chantier naval",
+    "personnalite": "Silencieux, minutieux, mal à l'aise dès qu'on le questionne.",
+    "alibi": "Il déclare avoir réparé un moteur jusqu'à une heure du matin.",
+    "secret": "Il répare en cachette des bateaux pour des marins sans permis.",
+    "sait": "Il a entendu deux voix s'emporter près du ponton vers 23 h 15."
+   },
+   {
+    "nom": "Mélanie Guivarc'h",
+    "role": "matelot à bord du chalutier",
+    "personnalite": "Nerveuse, loyale, elle voue une admiration sans bornes au patron.",
+    "alibi": "Elle jure être restée au bistrot jusqu'à la fermeture, vers minuit.",
+    "secret": "Elle a volé du carburant pour dépanner son frère, sans le dire.",
+    "sait": "Une tache de gasoil fraîche marque l'échelle du ponton, côté amont."
+   }
+  ]
+ },
+ {
+  "titre": "Le Testament des Neiges",
+  "lieu": "Le Palace des Neiges, station de Haute-Tarentaise, hiver 1934",
+  "victime": "Le baron Émile Vautrin",
+  "heure": "Peu après minuit, le 12 janvier 1934",
+  "resume": "Le baron Vautrin est retrouvé mort dans son bureau du Palace des Neiges, son testament contesté disparu. La neige n'a laissé aucune trace de pas, mais quatre témoins se contredisent.",
+  "coupable": "Augustin Merle",
+  "suspects": [
+   {
+    "nom": "Clotilde Vautrin",
+    "role": "Nièce du baron et légataire",
+    "personnalite": "Autoritaire, élégante, elle gère les comptes familiaux avec une précision glaciale.",
+    "alibi": "Elle jouait au bridge dans le salon jusqu'à une heure du matin.",
+    "secret": "Elle a vendu ses bijoux pour payer des dettes de jeu.",
+    "sait": "Elle a vu la lampe du bureau allumée à une heure."
+   },
+   {
+    "nom": "Augustin Merle",
+    "role": "Maître d'hôtel de nuit",
+    "personnalite": "Serviable et discret, il connaît chaque porte et chaque serrure.",
+    "alibi": "Il dressait les tables du grand salon jusqu'à minuit et demi.",
+    "secret": "Fils caché du baron, il a brûlé le codicille qui le déshéritait.",
+    "sait": "Il a ramassé la clé de chambre tombée sous le guéridon."
+   },
+   {
+    "nom": "Docteur Léon Fabre",
+    "role": "Médecin attaché à l'établissement",
+    "personnalite": "Flegmatique et méticuleux, il note tout dans un carnet noir.",
+    "alibi": "Il fumait un cigare au fumoir avec le chef de gare.",
+    "secret": "Il a perdu gros au baccarat et cache ses dettes.",
+    "sait": "Il a entendu claquer la porte de service vers minuit et quart."
+   },
+   {
+    "nom": "Irène Sabatier",
+    "role": "Photographe mondaine en reportage",
+    "personnalite": "Curieuse et bavarde, elle photographie tout ce qui brille.",
+    "alibi": "Elle développait ses pellicules dans la lingerie jusqu'à deux heures.",
+    "secret": "Elle photographie en cachette les clients pour un journal parisien.",
+    "sait": "Une tache de cendre fraîche marquait le tapis devant la chambre 12."
+   }
+  ]
+ },
+ {
+  "titre": "Mort sous les projecteurs",
+  "lieu": "Le théâtre municipal de Saint-Firmin, un soir de répétition",
+  "victime": "Lucien Vasseur, caissier du théâtre",
+  "heure": "Novembre 1945, entre 21 h et 23 h",
+  "resume": "Lucien Vasseur, caissier du théâtre de Saint-Firmin, est retrouvé sans vie dans la cage de scène après la répétition générale. Il faisait chanter la troupe à propos de l'Occupation, et quelqu'un a voulu faire taire le maître chanteur.",
+  "coupable": "Martial Bélanger",
+  "suspects": [
+   {
+    "nom": "Martial Bélanger",
+    "role": "Directeur de la troupe",
+    "personnalite": "Autoritaire, élégant, secrètement rongé par la peur du scandale.",
+    "alibi": "Il affirme avoir dicté des notes dans son bureau jusqu'à minuit.",
+    "secret": "Il payait depuis mars un silence coûteux à Vasseur.",
+    "sait": "La lettre de chantage porte le papier à en-tête du théâtre."
+   },
+   {
+    "nom": "Odette Farineau",
+    "role": "Habilleuse et costumière",
+    "personnalite": "Mémoire redoutable, langue acide, dévouée aux jeunes comédiens.",
+    "alibi": "Elle repassait les costumes du deuxième acte dans l'atelier.",
+    "secret": "Elle cache qu'elle a volé du tissu pour sa fille malade.",
+    "sait": "Elle a recousu un bouton arraché au manteau du directeur."
+   },
+   {
+    "nom": "Gaspard Lemoine",
+    "role": "Régisseur de plateau",
+    "personnalite": "Méticuleux, nerveux, incapable de mentir plus de dix secondes.",
+    "alibi": "Il réglait les lumières de la scène depuis la cabine du fond.",
+    "secret": "Il a falsifié le registre des entrées pour couvrir un retard.",
+    "sait": "Il a entendu claquer la porte de la cage de scène à 22 h 30."
+   },
+   {
+    "nom": "Émilie Rocheteau",
+    "role": "Comédienne de la troupe",
+    "personnalite": "Jeune première ambitieuse, fiévreuse, terrifiée à l'idée d'être remplacée.",
+    "alibi": "Elle répétait seule son monologue dans sa loge, porte fermée.",
+    "secret": "Elle prépare en secret un départ pour une troupe parisienne.",
+    "sait": "Une tache d'encre bleue marquait la manche d'un visiteur vers 21 h."
+   }
+  ]
+ },
+ {
+  "titre": "Saumure amère",
+  "lieu": "L'usine de conserves Fauvel, à Saint-Lô",
+  "victime": "Henri Vasseur, inspecteur des comptes",
+  "heure": "Un jeudi de novembre 1974, vers 22 h",
+  "resume": "Henri Vasseur, venu vérifier les livres de l'usine, est retrouvé sans vie dans la chambre froide. Les comptes d'octobre ont été recopiés, et quatre personnes avaient une raison d'être là ce soir-là.",
+  "coupable": "Odette Faucheux",
+  "suspects": [
+   {
+    "nom": "Odette Faucheux",
+    "role": "Comptable de l'usine",
+    "personnalite": "Méticuleuse, silencieuse, elle range tout, y compris ce qu'on préférerait oublier.",
+    "alibi": "Elle affirme être restée au bureau jusqu'à 21 h, à classer les bordereaux.",
+    "secret": "Elle a recopié les vrais chiffres pour masquer un détournement de primes.",
+    "sait": "Elle sait que le registre d'octobre a été relié avec du fil neuf."
+   },
+   {
+    "nom": "Roland Bréchet",
+    "role": "Contremaître de la chaîne",
+    "personnalite": "Autoritaire et bavard, il connaît chaque machine et chaque bruit.",
+    "alibi": "Il dit avoir quitté l'usine à 20 h 30 pour aller au cinéma.",
+    "secret": "Il cache qu'il dort dans l'atelier depuis sa séparation.",
+    "sait": "Il sait que la scelleuse numéro 4 s'est arrêtée vers 21 h 40."
+   },
+   {
+    "nom": "Yvette Camus",
+    "role": "Ouvrière à la scelleuse",
+    "personnalite": "Vive et moqueuse, elle chante plus fort que les machines.",
+    "alibi": "Elle jure être sortie avec les autres à la fin du poste.",
+    "secret": "Elle prépare en cachette un concours de chant à la radio.",
+    "sait": "Elle sait qu'une blouse blanche traînait près des casiers à 22 h."
+   },
+   {
+    "nom": "Gérard Tissot",
+    "role": "Gardien de nuit",
+    "personnalite": "Vieux routier taciturne, il note tout sur un carnet gras.",
+    "alibi": "Il affirme avoir fait sa ronde de 21 h à 23 h sans rien voir.",
+    "secret": "Il laisse dormir un chat errant dans le vestiaire.",
+    "sait": "Il sait qu'une lumière brûlait encore au bureau des comptes à 22 h."
+   }
+  ]
+ },
+ {
+  "titre": "Les Vêpres de Novembre",
+  "lieu": "Un monastère reconverti en hôtel, novembre 1993",
+  "victime": "Gaspard Vrillac, propriétaire des lieux",
+  "heure": "Le 12 novembre 1993, vers 23 heures",
+  "resume": "Gaspard Vrillac est retrouvé mort au pied de l'escalier du cloître, dans son monastère transformé en hôtel. La grille restait fermée et l'orage coupait le téléphone : l'un de ses quatre hôtes l'a poussé.",
+  "coupable": "Frédéric Ancelot",
+  "suspects": [
+   {
+    "nom": "Bertrand Malicorne",
+    "role": "Régisseur du domaine",
+    "personnalite": "Méticuleux et susceptible, il tient le compte de chaque outrage.",
+    "alibi": "Il vérifiait la chaudière au sous-sol, seul, jusqu'à minuit passé.",
+    "secret": "Il détourne du fioul du domaine pour chauffer sa serre.",
+    "sait": "Il a vu la lampe du bureau s'éteindre à 22 h 40."
+   },
+   {
+    "nom": "Odile Sancourt",
+    "role": "Cuisinière du réfectoire",
+    "personnalite": "Chaleureuse en salle, glaciale dès qu'on parle d'argent.",
+    "alibi": "Elle dressait le buffet du petit-déjeuner en cuisine avec la serveuse saisonnière.",
+    "secret": "Elle sert du vin de table dans des bouteilles étiquetées grand cru.",
+    "sait": "Une tache de cire rouge marque la nappe de la salle capitulaire."
+   },
+   {
+    "nom": "Frédéric Ancelot",
+    "role": "Archiviste du diocèse",
+    "personnalite": "Érudit austère, il parle bas et n'oublie jamais rien.",
+    "alibi": "Il classait des registres paroissiaux dans l'ancien scriptorium, porte close.",
+    "secret": "Vrillac avait publié sa thèse sous son nom ; il venait réclamer vingt ans de silence.",
+    "sait": "Il a entendu la grille du cloître claquer vers 23 heures."
+   },
+   {
+    "nom": "Nadia Bréval",
+    "role": "Restauratrice de vitraux anciens",
+    "personnalite": "Nerveuse et bavarde, elle voit tout et le raconte trop.",
+    "alibi": "Elle dormait dans l'annexe, réveillée par l'orage, dit-elle.",
+    "secret": "Elle a copié des motifs anciens pour une commande privée, sans autorisation.",
+    "sait": "Un éclat de verre ancien traîne sous la fenêtre du scriptorium."
+   }
+  ]
+ },
+ {
+  "titre": "Les Ombres du Grand Pin",
+  "lieu": "Un camping fermé hors saison, en lisière de forêt",
+  "victime": "Gérard Vasseur, propriétaire du camping",
+  "heure": "Une nuit de novembre, peu avant l'aube",
+  "resume": "Le propriétaire du camping est retrouvé sans vie près des sanitaires, la veille de la fermeture hivernale. Quatre occupants encore présents cachent chacun un secret, mais un seul a tué pour enterrer une vérité de famille.",
+  "coupable": "Lucie Vasseur",
+  "suspects": [
+   {
+    "nom": "Lucie Vasseur",
+    "role": "Fille de la victime",
+    "personnalite": "Froide et appliquée, elle contrôle chaque détail sans jamais élever la voix.",
+    "alibi": "Elle affirme avoir dormi dans le mobil-home familial, porte verrouillée de l'intérieur.",
+    "secret": "Elle a brûlé un vieux livret de famille trouvé dans le bureau paternel.",
+    "sait": "Elle a vu son père sortir avec une lampe torche vers deux heures."
+   },
+   {
+    "nom": "Marc Delcourt",
+    "role": "Gardien saisonnier du camping",
+    "personnalite": "Bavard et serviable, il connaît chaque allée et chaque habitude.",
+    "alibi": "Il réparait la pompe du bloc sanitaire, seul, jusqu'à minuit passé.",
+    "secret": "Il dort dans une caravane sans autorisation et redoute le renvoi.",
+    "sait": "Il a entendu deux voix se disputer derrière les douches vers minuit."
+   },
+   {
+    "nom": "Sonia Berthier",
+    "role": "Agent immobilier de la commune",
+    "personnalite": "Souriante et pressée, elle note tout dans un carnet noir.",
+    "alibi": "Elle était au village, à l'hôtel, dit-elle, jusqu'au petit matin.",
+    "secret": "Elle négocie en secret le rachat du terrain pour un promoteur.",
+    "sait": "Elle a ramassé une clé de mobil-home dans l'herbe mouillée."
+   },
+   {
+    "nom": "Roland Pichon",
+    "role": "Cuisinier du snack du camping",
+    "personnalite": "Silencieux et méticuleux, il range ses couteaux avant de parler.",
+    "alibi": "Il faisait la plonge au snack jusqu'à une heure du matin.",
+    "secret": "Il cache un chien dans son mobil-home, interdit hors saison.",
+    "sait": "Il a trouvé un gant de jardin trempé dans le bac à vaisselle."
+   }
+  ]
+ }
+]
