@@ -146,73 +146,117 @@ métriques pour une même famille.
 
 ## 3. Problèmes techniques restants
 
-### 3.1 — Le champ de saisie ne gère pas le collage ni les accents composés
+Les huit points de la première version de cet audit ont été traités. Ils sont
+gardés ici, avec leur correctif, parce qu'ils disent ce qui a été vérifié et
+comment.
 
-`_touche()` n'accepte que `len(evenement.char) == 1`. Conséquences :
+### 3.1 — Le champ de saisie ne gérait pas le collage ni les accents composés
 
-- **Ctrl+V ne colle rien.** Le presse-papiers est inaccessible.
-- **Les caractères composés sont ignorés.** Sur un clavier français, « é »
-  arrive souvent comme une seule touche (donc `char == "é"`, longueur 1) —
-  mais un « œ » ou un caractère saisi par composition IME peut arriver en
-  plusieurs événements.
-- **Pas de flèches, pas de sélection, pas de Home/End.** Le champ est un
-  simple accumulateur de caractères.
+`_touche()` n'acceptait que `len(evenement.char) == 1` : Ctrl+V ne collait
+rien, les caractères composés étaient ignorés, et il n'y avait ni flèches, ni
+sélection, ni Home/End.
 
-C'est acceptable pour une question courte, mais c'est le premier point à
-reprendre si le jeu doit être confortable. Un `tk.Entry` invisible, positionné
-hors écran, donnerait gratuitement le collage, la sélection et l'IME — il
-suffirait de dessiner son contenu à la main.
+**Correctif** : un vrai `tk.Entry`, placé hors écran à `(-2000, -2000)`. Il
+apporte gratuitement le collage, les flèches, la sélection, Home/End,
+l'annulation et l'IME ; le Canvas dessine son contenu à la main
+(`_dessiner_champ`), avec le curseur, la sélection surlignée et le défilement
+horizontal. Tkinter n'ayant pas de région de découpe, une bande opaque de la
+couleur de la feuille recouvre ce qui dépasse du champ.
 
-### 3.2 — Le défilement ne suit pas le clavier
+### 3.2 — Le défilement ne suivait pas le clavier
 
-`_molette` ne répond qu'à la molette. PageUp/PageDown/Home/End ne font rien.
-Peu grave, mais incohérent avec un transcript qu'on peut faire défiler.
+`_molette` ne répondait qu'à la molette.
+
+**Correctif** : PageUp / PageDown feuillettent d'une page, Ctrl+Home et
+Ctrl+End vont au début et à la fin (`_defiler`). Home et End seuls restent au
+champ de saisie : les détourner casserait le déplacement du curseur.
 
 ### 3.3 — Aucun retour visuel pendant une génération longue
 
-La génération d'une affaire prend 21 à 39 s (mesuré). Pendant ce temps, la
-transcription affiche « L'IA invente une affaire… » et le bouton « ENVOYER »
-affiche « … ». Il n'y a ni animation, ni progression, ni possibilité
-d'annuler. La maquette prévoyait un curseur qui clignote dans la
-transcription (§4.3 de `PROMPTS.md`) : ce n'est pas implémenté.
+La génération prend 21 à 39 s (mesuré) sans autre repère que « L'IA invente
+une affaire… ».
 
-### 3.4 — Le palmarès n'est pas rafraîchi après une partie
+**Correctif** : `_dessiner_attente` affiche le temps écoulé, une horloge et
+un point qui avance d'un cran par seconde. Pas de fausse barre de
+progression : on ne connaît pas l'avancement réel. Une illustration
+d'ambiance occupe la place des fiches pendant ce temps.
 
-`palmares.enregistrer()` écrit le fichier, mais la colonne gauche n'est
-redessinée qu'au prochain `_redessiner()`. En pratique le verdict déclenche
-bien un redessin, donc le palmarès se met à jour — mais c'est un effet de
-bord, pas une intention. À rendre explicite.
+### 3.4 — Le palmarès n'était pas rafraîchi après une partie
 
-### 3.5 — Les icônes et les ambiances ne sont pas utilisées
+`palmares.enregistrer()` écrivait le fichier, mais le redessin qui suivait
+était un effet de bord du verdict.
 
-`assets/icones/` (6 fichiers) et `assets/ambiances/` (6 fichiers) sont
-produits par le build mais jamais chargés. `theme.icone()` existe et n'est
-appelé nulle part. Soit on les emploie (une vignette d'ambiance dans l'en-tête
-de la transcription, une icône par bouton), soit on cesse de les produire.
+**Correctif** : le redessin de `accuser()` est commenté comme intentionnel.
+`_dessiner_colonne` relit `palmares.lire()` à chaque dessin, donc le
+classement est à jour.
 
-### 3.6 — `PAPIER_CLAIR` et `SUR_ENCRE` sont inutilisées
+### 3.5 — Les icônes et les ambiances n'étaient pas utilisées
 
-Deux constantes de `theme.py` ne sont référencées nulle part. À supprimer ou
-à employer.
+Les six icônes et les six ambiances étaient produites par le build mais
+jamais chargées.
 
-### 3.7 — Le placeholder de portrait est un dessin de secours, pas un état
+**Correctif** : les ambiances servent d'illustration pendant la génération.
+Pour les icônes, une seule est employée — l'horloge, devant le temps écoulé.
+Les cinq autres ne désignent aucune action de cet écran : les poser serait de
+la décoration. Elles restent produites, prêtes pour un écran qui en aurait
+l'usage.
 
-`_portrait_absent()` dessine une silhouette hachurée. Elle ne s'affiche que si
-`assets/portraits/` est absent — c'est-à-dire jamais en pratique, puisque les
-assets sont versionnés. C'est du code mort utile (le jeu doit tourner sans
-assets), mais il n'est couvert par aucun test.
+Le build avait par ailleurs un défaut : `recadrer_contenu` promettait de
+garder « la plus grande tache connexe » mais ne prenait que la boîte
+englobante de l'alpha, si bien qu'un fragment de l'icône voisine restait
+collé au bord droit de quatre des six fichiers. Le recadrage garde maintenant
+la plus grande tache et celles qui la recoupent — une empreinte est faite de
+crêtes séparées, une horloge a des aiguilles détachées — et écarte le
+fragment voisin.
 
-### 3.8 — Pas de test de la vue
+### 3.6 — `PAPIER_CLAIR` et `SUR_ENCRE` étaient inutilisées
 
-Les 70 tests couvrent le moteur, les fournisseurs, le LLM, les archives, le
-palmarès, les prompts et la config. **Aucun ne touche `ui.py`, `rendu.py` ou
-`theme.py`.** Les régressions de mise en page — celles corrigées ci-dessus —
-ne sont attrapées que par une capture d'écran manuelle.
+**Correctif** : `PAPIER_CLAIR` est supprimée. `SUR_ENCRE` (`#EFE2D0`) est
+employée pour le libellé des boutons survolés : sur l'aplat d'encre, elle fait
+12,59:1 là où `PAPIER` n'en faisait que 10,41:1.
 
-Un test de non-régression serait possible sans afficher de fenêtre : créer un
-`tk.Tk()` caché, instancier `Application`, appeler `_redessiner()`, et vérifier
-que `_zones` contient les cinq zones attendues et que les coordonnées restent
-dans le canvas. Cela attraperait un débordement de colonne.
+### 3.7 — Le placeholder de portrait n'était couvert par aucun test
+
+`_portrait_absent()` dessine une silhouette hachurée, utilisée seulement si
+`assets/portraits/` est absent — jamais en pratique, mais c'est ce qui permet
+au jeu de tourner sur une copie sans assets.
+
+**Correctif** : `test_portrait_de_secours_sans_assets` redirige
+`theme.DOSSIER_PORTRAITS` vers un répertoire vide et vérifie que le dessin
+aboutit.
+
+### 3.8 — Aucun test ne touchait la vue
+
+Les 70 tests couvraient le moteur, les fournisseurs, le LLM, les archives, le
+palmarès, les prompts et la config — rien sur `ui.py`, `rendu.py` ou
+`theme.py`. Les régressions de mise en page n'étaient attrapées que par une
+capture manuelle.
+
+**Correctif** : `tests/test_vue.py`, 14 tests qui ouvrent une fenêtre
+`withdraw` et vérifient l'échelle DPI, les zones cliquables, la tenue des noms
+et des rôles, les contrastes, le choix du portrait, le champ de saisie, le
+défilement au clavier et la bande réservée au tampon. Le test de la gouttière
+a été vérifié en réintroduisant `GOUTTIERE = 104` : 24 échecs.
+
+### 3.9 — La graduation éteinte du compteur était invisible
+
+Trouvé en vérifiant les captures après les correctifs ci-dessus. `#9C8E79`
+ne faisait que 2,07:1 sur l'étiquette de papier, sous le seuil de 3:1 d'un
+élément d'interface (WCAG 1.4.11) : le trait éteint disparaissait, et « 0
+question » ne se distinguait pas d'une fiche sans compteur.
+
+**Correctif** : `JAUGE_ETEINTE` passe à `#7E7160` (3,08:1 sur le papier). Le
+test de contraste couvre maintenant les deux éléments d'interface, pas
+seulement le contour de fiche.
+
+### 3.10 — L'indicateur de génération s'éteignait une seconde sur quatre
+
+Trouvé sur la capture de l'état de génération. Trois points dont `ecoule % 4`
+allumait les premiers : à 8 s, aucun n'était allumé. Les points éteints ne
+faisaient de plus que 1,8:1 sur la copie.
+
+**Correctif** : un seul point, qui avance d'un cran par seconde sur trois
+positions. Il est toujours visible, et il bouge.
 
 ---
 
@@ -234,11 +278,21 @@ Vérifié sur captures, aux trois états :
 
 ---
 
-## 5. Ordre de reprise suggéré
+## 5. Ordre de reprise — fait
 
-1. **Champ de saisie** (§3.1) — le seul défaut qui gêne vraiment le jeu.
-2. **Test de la vue** (§3.8) — pour que les corrections ci-dessus ne
-   régressent pas.
-3. **Retour visuel de génération** (§3.3) — 21 à 39 s sans repère, c'est long.
-4. **Nettoyage** (§3.5, §3.6) — icônes et ambiances : les employer ou les
-   retirer du build.
+1. **Champ de saisie** (§3.1) — fait : `tk.Entry` hors écran.
+2. **Test de la vue** (§3.8) — fait : `tests/test_vue.py`, 14 tests.
+3. **Retour visuel de génération** (§3.3) — fait : temps écoulé, horloge,
+   point qui avance, ambiance.
+4. **Nettoyage** (§3.5, §3.6) — fait : ambiances employées, horloge employée,
+   `PAPIER_CLAIR` supprimée, `SUR_ENCRE` employée, recadrage des icônes
+   corrigé.
+
+Deux défauts de plus ont été trouvés en vérifiant les captures après ces
+correctifs : la graduation éteinte du compteur (§3.9) et l'indicateur de
+génération qui s'éteignait une seconde sur quatre (§3.10). Tous deux sont
+corrigés et couverts.
+
+**Ce qui reste ouvert** : rien de bloquant. Les cinq icônes inemployées
+(clé, empreinte, enveloppe, loupe, tampon) attendent un écran qui leur donne
+un sens ; les produire ne coûte rien au build.

@@ -20,7 +20,8 @@
 
 :root{
   --papier:#E1CDB6;
-  --papier-clair:#EFE2D0;
+  /* Texte posé sur un aplat d'encre : 12,59:1, contre 10,41:1 pour le papier. */
+  --sur-encre:#EFE2D0;
   --copie:#C5C2BA;
   --copie-claire:#D2CFC8;
   --encre:#23211E;
@@ -39,7 +40,9 @@
   --filet-fort:#756753;
   --filet-doux:#BDBAB2;
   --marge-rouge:#A86252;
-  --jauge-eteinte:#9C8E79;
+  /* #9C8E79 ne faisait que 2,07:1 sur le papier, sous le seuil de 3:1 d'un
+     élément d'interface (WCAG 1.4.11) : le trait éteint disparaissait. */
+  --jauge-eteinte:#7E7160;
 
   --bandeau:96px;
   --colonne:380px;
@@ -153,10 +156,14 @@ body{
   font-size:13px; font-weight:700; line-height:1.15;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
+/* Le rôle s'enroule sur deux lignes, comme dans la vue Tkinter : « Bibliothécaire
+   en chef du fonds ancien » ne tient pas sur une. La hauteur est fixée à deux
+   lignes pour que les quatre fiches restent alignées, qu'un rôle déborde ou non. */
 .fiche__role{
   display:block; padding:1px 7px 6px;
   font-size:11px; color:var(--machine); line-height:1.2;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  min-height:2.4em;
+  overflow:hidden;
 }
 
 .actions{display:flex; flex-direction:column; gap:6px; margin-top:10px;}
@@ -166,12 +173,15 @@ body{
   background:transparent; color:var(--encre); cursor:pointer;
   transition:background .1s linear, color .1s linear, border-color .1s linear;
 }
-.btn:hover{background:var(--encre); color:var(--papier);}
+.btn:hover{background:var(--encre); color:var(--sur-encre);}
 .btn--principal{
   border:2px solid var(--encre); box-shadow:inset 0 0 0 2px var(--papier), inset 0 0 0 3px var(--encre);
   padding:9px 10px;
 }
-.btn--principal:hover{background:var(--tampon); border-color:var(--tampon); box-shadow:inset 0 0 0 2px var(--papier), inset 0 0 0 3px var(--tampon);}
+/* Le survol du bouton principal prend le rouge du tampon, mais assombri :
+   le papier sur #AB4837 ne fait que 3,66:1, sous le seuil de 4,5:1 pour du
+   texte. Sur #85382B, il monte à 5,24:1. */
+.btn--principal:hover{background:var(--tampon-fonce); border-color:var(--tampon-fonce); color:var(--sur-encre); box-shadow:inset 0 0 0 2px var(--papier), inset 0 0 0 3px var(--tampon-fonce);}
 
 .note{margin:10px 0 0; font-size:11px; line-height:1.4; color:var(--machine);}
 
@@ -270,9 +280,23 @@ body{
    Les statistiques passent donc sous le titre, sur une seconde ligne. */
 @media (max-width:980px){
   :root{--colonne:100%;}
+  /* Empilé, le contenu dépasse la hauteur de la fenêtre : la page défile au
+     lieu de rogner les fiches sous le dossier. */
+  html,body{height:auto; min-height:100%}
+  body{overflow:auto}
+  .app{height:auto; min-height:100vh;}
   .corps{grid-template-columns:1fr; grid-template-rows:auto 1fr;}
   .colonne{border-right:0; border-bottom:1px solid var(--filet-fort);}
-  .fiches{grid-template-columns:repeat(4,1fr);}
+  /* Quatre fiches de 160 px au plus, comme dans la vue Tkinter. Sans cette
+     borne, la colonne prenait toute la largeur et les portraits devenaient
+     énormes — 300 px de haut à 600 px de fenêtre. */
+  .fiches{grid-template-columns:repeat(4,minmax(0,160px)); justify-content:start;}
+  /* Les boutons et l'aide suivent les fiches : étirés sur toute la largeur,
+     ils devenaient des bandeaux de 1200 px. */
+  .actions, .note{max-width:328px;}
+  /* La transcription garde une hauteur utile : empilée sous les fiches, elle
+     tombait à 80 px et l'on n'y lisait plus qu'une ligne. */
+  .dossier{min-height:320px; margin:8px var(--marge) 14px;}
   .palmares{display:none;}
   .app{grid-template-rows:auto 1fr;}
   .bandeau{
@@ -293,7 +317,7 @@ body{
   .stat__v{font-size:14px;}
 }
 @media (max-width:620px){
-  .fiches{grid-template-columns:repeat(2,1fr);}
+  .fiches{grid-template-columns:repeat(2,minmax(0,160px));}
   .bandeau{grid-template-columns:auto 1fr;}
   .bandeau__marque{grid-row:1;}
   .pv{grid-row:1; grid-column:2;}
@@ -358,7 +382,7 @@ body{
           <span class="fiche__tally"><i></i><i></i><i></i><i></i><i></i></span>
           <img class="fiche__photo" src="../assets/portraits/Nadia Belkacem.png" alt="" />
           <span class="fiche__nom">Bertrand Vasseur</span>
-          <span class="fiche__role">Bibliothécaire en chef</span>
+          <span class="fiche__role">Bibliothécaire en chef du fonds ancien</span>
         </button>
 
         <button class="fiche" aria-pressed="false">

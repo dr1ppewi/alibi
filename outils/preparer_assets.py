@@ -77,23 +77,64 @@ def detourer(im: Image.Image, seuil: int = 150) -> Image.Image:
     return resultat
 
 
+def _taches(masque: Image.Image) -> list[tuple[int, tuple[int, int, int, int]]]:
+    """Composantes connexes du masque : (aire, boîte englobante)."""
+    largeur, hauteur = masque.size
+    pixels = masque.load()
+    vus = bytearray(largeur * hauteur)
+    taches = []
+    for y0 in range(hauteur):
+        for x0 in range(largeur):
+            if vus[y0 * largeur + x0] or not pixels[x0, y0]:
+                continue
+            pile = [(x0, y0)]
+            vus[y0 * largeur + x0] = 1
+            aire = 0
+            gauche = droite = x0
+            haut = bas = y0
+            while pile:
+                x, y = pile.pop()
+                aire += 1
+                gauche, droite = min(gauche, x), max(droite, x)
+                haut, bas = min(haut, y), max(bas, y)
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < largeur and 0 <= ny < hauteur:
+                            i = ny * largeur + nx
+                            if not vus[i] and pixels[nx, ny]:
+                                vus[i] = 1
+                                pile.append((nx, ny))
+            taches.append((aire, (gauche, haut, droite + 1, bas + 1)))
+    return taches
+
+
 def recadrer_contenu(im: Image.Image, marge: int = 2) -> Image.Image:
     """Recadre sur le dessin, en écartant les fragments d'icônes voisines.
 
     Les sources ont été découpées dans une planche : chaque fichier contient
-    parfois un morceau du dessin d'à côté. On ne garde que la plus grande
-    tache connexe, puis on recadre dessus.
+    parfois un morceau du dessin d'à côté — un point isolé à droite, qui
+    restait collé au bord de l'icône produite.
+
+    On ne peut pas garder la seule plus grande tache : une empreinte est faite
+    de crêtes séparées, et une horloge a des aiguilles détachées du cadran.
+    On garde donc la plus grande tache *et* toutes celles dont la boîte
+    recoupe la sienne, puis on recadre sur leur union. Le fragment voisin,
+    lui, ne recoupe rien.
     """
     alpha = im.getchannel("A")
-    boite = alpha.point(lambda v: 255 if v > 40 else 0).getbbox()
-    if boite is None:
+    masque = alpha.point(lambda v: 255 if v > 40 else 0)
+    taches = _taches(masque)
+    if not taches:
         return im
-    gauche, haut, droite, bas = boite
-    gauche = max(0, gauche - marge)
-    haut = max(0, haut - marge)
-    droite = min(im.width, droite + marge)
-    bas = min(im.height, bas + marge)
-    return im.crop((gauche, haut, droite, bas))
+    taches.sort(reverse=True)
+    _, (g, h, d, b) = taches[0]
+    for _, (g2, h2, d2, b2) in taches[1:]:
+        if g2 < d and d2 > g and h2 < b and b2 > h:
+            g, h = min(g, g2), min(h, h2)
+            d, b = max(d, d2), max(b, b2)
+    return im.crop((max(0, g - marge), max(0, h - marge),
+                    min(im.width, d + marge), min(im.height, b + marge)))
 
 
 def carre(im: Image.Image, taille: int) -> Image.Image:

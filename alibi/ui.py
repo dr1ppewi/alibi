@@ -27,6 +27,7 @@ Disposition
 from __future__ import annotations
 
 import queue
+import time
 import tkinter as tk
 from typing import Callable
 
@@ -84,21 +85,55 @@ class Application:
         self.toile.lier("<Button-1>", self._clic)
         self.toile.lier("<Motion>", self._survol)
         self.toile.lier("<MouseWheel>", self._molette)
-        self.toile.lier("<Key>", self._touche)
-        self.toile.canvas.configure(takefocus=True)
-        self.toile.canvas.focus_set()
 
-        self._champ = ""            # contenu du champ de saisie
+        # Le champ de saisie est un vrai `tk.Entry`, placé hors de la fenêtre.
+        # Le Canvas en dessine le contenu ; l'Entry, lui, apporte gratuitement
+        # ce qu'un accumulateur de caractères ne savait pas faire : collage
+        # (Ctrl+V), flèches, sélection, Home/End, annuler, et l'IME des
+        # claviers non latins. Le dessin reste entièrement sous notre contrôle.
+        self._saisie = tk.Entry(self.racine, bd=0, highlightthickness=0,
+                                bg=theme.PAPIER, fg=theme.ENCRE,
+                                insertbackground=theme.ENCRE,
+                                font=self._polices.corps)
+        self._saisie.place(x=-2000, y=-2000, width=200, height=24)
+        self._saisie.bind("<KeyRelease>", self._saisie_changee)
+        self._saisie.bind("<Return>", lambda _: self.envoyer())
+        self._saisie.bind("<Escape>", self._echapper)
+        # Le transcript se feuillette au clavier comme à la molette. PageUp et
+        # PageDown sont libres dans un Entry d'une ligne ; Home et End, non —
+        # ils déplacent le curseur du texte, et les détourner casserait la
+        # saisie. Le début et la fin de la feuille passent donc par Ctrl.
+        self._saisie.bind("<Prior>", lambda _: self._defiler(-1))
+        self._saisie.bind("<Next>", lambda _: self._defiler(1))
+        self._saisie.bind("<Control-Home>", lambda _: self._defiler("debut"))
+        self._saisie.bind("<Control-End>", lambda _: self._defiler("fin"))
+        self._saisie.focus_set()
+        self._dernier_etat = ("", "0")
+
         self._curseur_visible = True
         self._zones: list[tuple[int, int, int, int, str]] = []   # cliquables
         self._survol_cle: str | None = None
+        # instant du début de la génération, pour le compteur d'attente
+        self._generation: float | None = None
+        # graine de l'ambiance affichée pendant la génération
+        self._graine_ambiance = 0
 
     # ==================================================================
     # dessin
     # ==================================================================
-    def _redessiner(self, _=None) -> None:
-        largeur = self.toile.canvas.winfo_width()
-        hauteur = self.toile.canvas.winfo_height()
+    def _redessiner(self, _=None, taille: tuple[int, int] | None = None) -> None:
+        """Redessine tout. `taille` force les dimensions, pour les tests.
+
+        Sans ce paramètre, un test ne peut pas dessiner : `winfo_width()`
+        renvoie 1 tant que la fenêtre n'est pas mappée, et la vue sort
+        aussitôt. Le forcer permet de vérifier la géométrie sans afficher
+        de fenêtre.
+        """
+        if taille is None:
+            largeur = self.toile.canvas.winfo_width()
+            hauteur = self.toile.canvas.winfo_height()
+        else:
+            largeur, hauteur = taille
         if largeur < 100 or hauteur < 100:
             return
         self._zones.clear()
@@ -236,6 +271,12 @@ class Application:
                          theme.BANDEAU + 24, theme.FILET)
 
         if not self.partie:
+            # Pendant la génération, la place des fiches reste vide : on y
+            # pose une illustration d'ambiance plutôt qu'un grand vide de
+            # papier. Elle est choisie par le titre de l'affaire précédente
+            # quand il y en a une, sinon au hasard mais de façon stable.
+            self._dessiner_ambiance(marge, haut_dispo, largeur,
+                                    bas - haut_dispo)
             return
 
         # deux rangées de deux fiches : la hauteur s'adapte à la place
@@ -248,6 +289,33 @@ class Application:
             x = marge + colonne * (theme.FICHE_L + theme.ECART_FICHE)
             haut = haut_dispo + ligne * (hauteur_fiche + theme.ECART_FICHE)
             self._dessiner_fiche(x, haut, index + 1, suspect, hauteur_fiche)
+
+    def _dessiner_ambiance(self, x: int, y: int, largeur: int,
+                           hauteur: int) -> None:
+        """Illustration du lieu, pendant que l'IA invente l'affaire.
+
+        Les six ambiances livrées sont des vues de lieux vides, une seule
+        source de lumière froide. Elles ne sont pas décoratives : elles
+        disent « une affaire se prépare » là où la colonne serait vide.
+        """
+        if hauteur < 120:
+            return
+        chemin = theme.ambiance(self._graine_ambiance)
+        image = self.toile.image(chemin)
+        if image is None:
+            return
+        # l'image est 320 × 200 : on la centre dans la colonne, sans
+        # l'étirer (Tkinter ne sait pas redimensionner)
+        largeur_image = min(image.width(), largeur)
+        gauche = x + (largeur - largeur_image) // 2
+        haut = y + 8
+        self.toile.canvas.create_image(gauche, haut, image=image, anchor="nw")
+        self.toile.rect(gauche, haut, gauche + image.width(),
+                        haut + image.height(), None, theme.FILET_FORT)
+        legende = "Le lieu du crime"
+        self.toile.texte(x + largeur // 2, haut + image.height() + 8,
+                         legende, self._polices.petit, theme.MACHINE,
+                         ancre="n")
 
     def _texte_aide(self) -> str:
         choisies = self.selection
@@ -422,13 +490,13 @@ class Application:
                                 theme.ENCRE if survole else theme.PAPIER,
                                 theme.ENCRE, 2)
                 self.toile.rect(x + 4, haut + 4, x + largeur - 4, bas - 4,
-                                None, theme.PAPIER if survole else theme.ENCRE)
-                couleur = theme.PAPIER if survole else theme.ENCRE
+                                None, theme.SUR_ENCRE if survole else theme.ENCRE)
+                couleur = theme.SUR_ENCRE if survole else theme.ENCRE
             else:
                 self.toile.rect(x, haut, x + largeur, bas,
                                 theme.ENCRE if survole else "",
                                 theme.FILET_FORT)
-                couleur = theme.PAPIER if survole else theme.ENCRE
+                couleur = theme.SUR_ENCRE if survole else theme.ENCRE
             self.toile.texte(x + largeur // 2, haut + HAUTEUR_BOUTON // 2,
                              libelle.upper(), self._polices.bouton, couleur,
                              ancre="center")
@@ -503,18 +571,13 @@ class Application:
         # --- champ de saisie
         self.toile.filet(gauche + 16, bas - HAUTEUR_CHAMP, droite - 16,
                          bas - HAUTEUR_CHAMP, theme.FILET_FORT)
-        self.toile.texte(gauche + 16, bas - 30, ">", self._polices.corps,
-                         theme.CARBONE)
-        contenu = self._champ or "Pose ta question…"
-        couleur = theme.ENCRE if self._champ else theme.MACHINE
-        self.toile.texte(gauche + 34, bas - 30, contenu, self._polices.corps,
-                         couleur)
-        if self._champ and self._curseur_visible:
-            largeur_texte = self.toile.largeur_texte(self._champ,
-                                                     self._polices.corps)
-            self.toile.filet(gauche + 34 + largeur_texte, bas - 32,
-                             gauche + 34 + largeur_texte, bas - 14,
-                             theme.ENCRE, 2)
+        if self._generation is not None:
+            self._dessiner_attente(gauche + 16, bas - 30,
+                                   droite - 16 - 96 - 12)
+        else:
+            self.toile.texte(gauche + 16, bas - 30, ">", self._polices.corps,
+                             theme.CARBONE)
+            self._dessiner_champ(gauche + 34, bas - 30, droite - 16 - 96 - 12)
 
         # bouton envoyer
         bouton_gauche = droite - 16 - 96
@@ -523,7 +586,8 @@ class Application:
                         theme.ENCRE if survole else theme.PAPIER, theme.FILET_FORT)
         self.toile.texte(bouton_gauche + 48, bas - 24,
                          "…" if self.occupe else "ENVOYER", self._polices.bouton,
-                         theme.PAPIER if survole else theme.ENCRE, ancre="center")
+                         theme.SUR_ENCRE if survole else theme.ENCRE,
+                         ancre="center")
         self._zones.append((bouton_gauche, bas - 38, droite - 16, bas - 10,
                             "bouton:envoyer"))
 
@@ -532,6 +596,81 @@ class Application:
             self.toile.canvas.create_image(
                 droite - tampon.width() - 34, zone_bas + 6,
                 image=tampon, anchor="nw")
+
+    def _dessiner_attente(self, x: int, y: int, largeur: int) -> None:
+        """Indicateur de génération, à la place du champ de saisie.
+
+        La génération prend 21 à 39 s. Sans repère, la fenêtre paraissait
+        figée. On affiche donc le temps écoulé et un point qui avance : pas de
+        spinner, pas de barre de progression — on ne connaît pas l'avancement
+        réel, et une fausse jauge serait un mensonge.
+        """
+        ecoule = int(time.monotonic() - self._generation)
+        # L'horloge est le seul pictogramme du jeu. Elle marque le temps
+        # écoulé, comme la vignette d'un procès-verbal — et c'est la seule
+        # des six icônes livrées qui corresponde à quelque chose sur cet
+        # écran. Les cinq autres ne désignent aucune action : les poser
+        # serait de la décoration, pas de l'information.
+        horloge = self.toile.image(theme.icone("horloge"))
+        if horloge is not None:
+            self.toile.canvas.create_image(x, y - 6, image=horloge, anchor="nw")
+            x += horloge.width() + 10
+        self.toile.texte(x, y, f"L'IA invente une affaire… {ecoule} s",
+                         self._polices.corps, theme.MACHINE)
+        # Un seul point, qui avance d'un cran par seconde. Trois points dont
+        # certains s'allument laissaient une image vide une seconde sur
+        # quatre (`ecoule % 4` sur trois points), et les points éteints ne
+        # faisaient que 1,8:1 sur la copie : on ne voyait pas la piste.
+        base = x + self.toile.largeur_texte(
+            f"L'IA invente une affaire… {ecoule} s", self._polices.corps) + 14
+        self.toile.rect(base + (ecoule % 3) * 8, y + 6,
+                        base + (ecoule % 3) * 8 + 5, y + 11, theme.CARBONE)
+
+    def _dessiner_champ(self, x: int, y: int, largeur: int) -> None:
+        """Dessine le contenu de l'Entry, avec son curseur et sa sélection.
+
+        L'Entry est hors écran : c'est le Canvas qui rend le texte. On lit
+        `index(insert)` et `selection_present()` pour placer le curseur et
+        peindre la sélection, comme le ferait le widget natif.
+        """
+        contenu = self._champ
+        if not contenu:
+            self.toile.texte(x, y, "Pose ta question…", self._polices.corps,
+                             theme.MACHINE)
+            if self._curseur_visible:
+                self.toile.filet(x, y - 2, x, y + 16, theme.ENCRE, 2)
+            return
+
+        # sélection : un aplat carbone pâle sous le texte, comme un surligneur
+        if self._saisie.selection_present():
+            debut = int(self._saisie.index("sel.first"))
+            fin = int(self._saisie.index("sel.last"))
+            avant = self.toile.largeur_texte(contenu[:debut],
+                                             self._polices.corps)
+            apres = self.toile.largeur_texte(contenu[:fin],
+                                             self._polices.corps)
+            self.toile.rect(x + avant, y - 3, x + apres, y + 17,
+                            theme.COPIE_CLAIR)
+
+        # le texte est décalé pour que le curseur reste visible quand il
+        # dépasse la largeur du champ
+        position = int(self._saisie.index("insert"))
+        largeur_avant = self.toile.largeur_texte(contenu[:position],
+                                                 self._polices.corps)
+        decalage = max(0, largeur_avant - largeur + 8)
+        self.toile.texte(x - decalage, y, contenu, self._polices.corps,
+                         theme.ENCRE)
+        if self._curseur_visible:
+            self.toile.filet(x + largeur_avant - decalage, y - 2,
+                             x + largeur_avant - decalage, y + 16,
+                             theme.ENCRE, 2)
+        # Tkinter n'a pas de région de découpe : le texte est dessiné sans
+        # limite, puis une bande opaque de la couleur de la feuille recouvre
+        # ce qui dépasse. Sans elle, une question longue passait sous le
+        # bouton ENVOYER. La bande s'arrête au bouton, qui est opaque et
+        # dessiné juste après.
+        self.toile.rect(x + largeur, y - 6, x + largeur + 12, y + 20,
+                        theme.COPIE)
 
     def _image_tampon(self):
         """Tampon du verdict, composé sur le gris de la copie au build.
@@ -617,7 +756,9 @@ class Application:
             if x1 <= evenement.x <= x2 and y1 <= evenement.y <= y2:
                 self._action(cle)
                 return
-        self.toile.canvas.focus_set()
+        # clic dans le vide : le clavier revient au champ de saisie, sinon
+        # taper une question ne faisait plus rien après un clic sur le fond
+        self._saisie.focus_set()
 
     def _survol(self, evenement) -> None:
         cle = None
@@ -637,20 +778,55 @@ class Application:
         self._defilement = max(0, min(maximum, self._defilement + pas))
         self._redessiner()
 
-    def _touche(self, evenement) -> None:
-        if self.occupe:
-            return
-        if evenement.keysym == "Return":
-            self.envoyer()
-        elif evenement.keysym == "BackSpace":
-            self._champ = self._champ[:-1]
+    def _defiler(self, sens) -> str:
+        """Défilement au clavier : une page, ou le début / la fin.
+
+        `sens` vaut -1 (PageUp), 1 (PageDown), "debut" ou "fin". On renvoie
+        "break" pour que l'Entry ne traite pas la touche : sans cela, PageUp
+        déplacerait le curseur du texte au lieu de feuilleter.
+        """
+        maximum = max(0, self._hauteur_contenu - self._hauteur_zone)
+        if sens == "debut":
+            self._defilement = 0
+        elif sens == "fin":
+            self._defilement = maximum
+        else:
+            # une page moins une ligne, pour garder un repère de lecture
+            self._defilement = max(0, min(maximum, self._defilement
+                                          + sens * max(40, self._hauteur_zone - 40)))
+        self._redessiner()
+        return "break"
+
+    def _saisie_changee(self, _=None) -> None:
+        """Le contenu ou le curseur de l'Entry a changé : on redessine.
+
+        On ne redessine que si quelque chose a bougé : `KeyRelease` se
+        déclenche aussi sur Maj seul, et un redessin complet pour rien coûte
+        cher. La position du curseur compte autant que le texte — une flèche
+        gauche ne change pas le contenu mais déplace le trait.
+        """
+        etat = (self._saisie.get(), self._saisie.index("insert"))
+        if etat != self._dernier_etat:
+            self._dernier_etat = etat
             self._redessiner()
-        elif evenement.keysym == "Escape":
-            self.selection.clear()
-            self._redessiner()
-        elif len(evenement.char) == 1 and evenement.char.isprintable():
-            self._champ += evenement.char
-            self._redessiner()
+
+    def _echapper(self, _=None) -> str:
+        """Échap vide la sélection de fiches, comme avant."""
+        self.selection.clear()
+        self._redessiner()
+        return "break"
+
+    @property
+    def _champ(self) -> str:
+        """Contenu du champ, lu depuis l'Entry."""
+        return self._saisie.get()
+
+    @_champ.setter
+    def _champ(self, valeur: str) -> None:
+        self._saisie.delete(0, "end")
+        if valeur:
+            self._saisie.insert(0, valeur)
+        self._dernier_etat = (self._saisie.get(), self._saisie.index("insert"))
 
     def _action(self, cle: str) -> None:
         if cle == "bouton:envoyer":
@@ -688,7 +864,9 @@ class Application:
         self._redessiner()
 
     def _tic(self) -> None:
-        if self.partie and not self.partie.finie:
+        # On redessine aussi pendant la génération : c'est ce qui fait
+        # avancer le compteur de secondes et clignoter le curseur d'attente.
+        if self._generation is not None or (self.partie and not self.partie.finie):
             self._redessiner()
         self._curseur_visible = not self._curseur_visible
         self.racine.after(1000, self._tic)
@@ -722,11 +900,14 @@ class Application:
         self._champ = ""
         self._defilement = 0
         self.partie = None
+        self._generation = time.monotonic()
+        self._graine_ambiance += 1
         self._occupe(True)
         self._dire("Système", "L'IA invente une affaire…")
         self.executeur.soumettre(self.fabrique, self._affaire_prete)
 
     def _affaire_prete(self, reussi: bool, charge) -> None:
+        self._generation = None
         if not reussi:
             self._dire("Système", f"Génération impossible : {charge}")
             return
@@ -792,4 +973,9 @@ class Application:
                     else f"Raté : le coupable était {verdict.coupable}. ")
                    + f"Score final {verdict.score} en {verdict.secondes}s.", "verdict")
         self.selection.clear()
+        # Le palmarès est relu à chaque dessin : `_dessiner_colonne` appelle
+        # `palmares.lire()`. Le redessin ci-dessous suffit donc à l'afficher à
+        # jour — mais c'est une intention, pas un effet de bord : c'est bien
+        # pour cela qu'on redessine ici, et non parce que le verdict a changé
+        # d'état.
         self._redessiner()

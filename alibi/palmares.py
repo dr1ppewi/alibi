@@ -26,7 +26,14 @@ def _valide(entree: object) -> bool:
             and isinstance(entree["date"], str))
 
 
-def lire(chemin: Path = FICHIER) -> list[dict]:
+def lire(chemin: Path | None = None) -> list[dict]:
+    """Les dix meilleures entrées. `chemin=None` → le fichier du joueur.
+
+    La valeur par défaut est résolue à l'appel, pas à la définition : sinon
+    `FICHIER` est figé dans la signature et un test ne peut pas le rediriger
+    vers un fichier temporaire — il écrirait dans les données du joueur.
+    """
+    chemin = FICHIER if chemin is None else chemin
     try:
         entrees = json.loads(Path(chemin).read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
@@ -38,7 +45,10 @@ def lire(chemin: Path = FICHIER) -> list[dict]:
     return propres[:TAILLE]
 
 
-def enregistrer(verdict: Verdict, titre: str, chemin: Path = FICHIER) -> list[dict]:
+def enregistrer(verdict: Verdict, titre: str,
+                chemin: Path | None = None) -> list[dict]:
+    """Ajoute une partie et renvoie le classement à jour."""
+    chemin = FICHIER if chemin is None else chemin
     entrees = lire(chemin)
     entrees.append({"score": verdict.score, "gagne": verdict.gagne,
                     "secondes": verdict.secondes, "titre": titre,

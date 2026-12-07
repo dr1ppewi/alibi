@@ -374,11 +374,12 @@ dépendance).
 - [x] Les textures de papier (§3.2) → `assets/textures/`, pavées en miroir
 - [x] Le wordmark et les tampons (§3.3) → `assets/logo/`, dont une variante
       composée sur le gris de la copie pour se poser sans rectangle visible
-- [x] Les 6 icônes (§3.5) → `assets/icones/` — **produites mais non employées**
-- [x] Une illustration par lieu (§3.4) → `assets/ambiances/` — **produites mais
-      non employées**
+- [x] Les 6 icônes (§3.5) → `assets/icones/` — l'horloge sert au compteur de
+      génération ; les cinq autres attendent un écran qui leur donne un sens
+- [x] Une illustration par lieu (§3.4) → `assets/ambiances/` — affichée à la
+      place des fiches pendant la génération
 - [x] L'implémentation Tkinter (option 2, §5) → `alibi/ui.py`, `rendu.py`,
       `theme.py`
 
-Les deux lignes en gras sont les seuls restes : soit on les emploie, soit on
-cesse de les produire. Voir [`AUDIT.md`](AUDIT.md) §3.5.
+Tous les assets livrés sont produits. Voir [`AUDIT.md`](AUDIT.md) §3.5 pour
+l'emploi des icônes et le défaut de recadrage corrigé au passage.

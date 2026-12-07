@@ -19,13 +19,13 @@ ASSETS = RACINE / "assets"
 DOSSIER_POLICES = ASSETS / "polices"
 DOSSIER_PORTRAITS = ASSETS / "portraits"
 DOSSIER_ICONES = ASSETS / "icones"
+DOSSIER_AMBIANCES = ASSETS / "ambiances"
 DOSSIER_TEXTURES = ASSETS / "textures"
 DOSSIER_LOGO = ASSETS / "logo"
 DOSSIER_UI = ASSETS / "ui"
 
 # ---------- couleurs ----------
 PAPIER = "#E1CDB6"          # papier dossier, échantillonné sur la texture
-PAPIER_CLAIR = "#EFE2D0"    # papier sous lumière
 COPIE = "#C5C2BA"           # copie carbone
 COPIE_CLAIR = "#D2CFC8"
 ENCRE = "#23211E"           # encre d'imprimerie
@@ -49,9 +49,11 @@ FILET_DOUX = "#BDBAB2"      # filet fin sur copie carbone
 MARGE_ROUGE = "#A86252"     # marge rouge de la feuille de copie
 # Graduation éteinte du compteur de questions. #C0AE97 (FILET) ne faisait que
 # 1,40:1 sur l'étiquette de papier : on ne distinguait pas « 0 question » d'une
-# fiche sans compteur. 2,07:1 sur le papier, 2,90:1 face à la graduation
-# allumée — lisible, et nettement distincte du bleu carbone.
-JAUGE_ETEINTE = "#9C8E79"
+# fiche sans compteur. #9C8E79 montait à 2,07:1 — encore sous le seuil de 3:1
+# d'un élément d'interface (WCAG 1.4.11), et le trait éteint disparaissait.
+# #7E7160 fait 3,08:1 sur le papier ; le trait allumé reste le bleu carbone,
+# nettement plus sombre et d'une autre teinte.
+JAUGE_ETEINTE = "#7E7160"
 SUR_ENCRE = "#EFE2D0"       # texte sur fond encre
 SUR_KRAFT = "#3B3229"       # libellés sur la bande kraft
 
@@ -265,6 +267,23 @@ def bandeau(nom: str, rang: int | None = None) -> Path | None:
 
 def icone(nom: str) -> Path | None:
     chemin = DOSSIER_ICONES / f"{nom}.png"
+    return chemin if chemin.is_file() else None
+
+
+# Les six ambiances livrées, dans l'ordre de la planche. Une affaire générée
+# n'a pas encore de lieu quand on les affiche : on en choisit une de façon
+# stable à partir de la graine, pour que la même partie montre toujours la
+# même image.
+AMBIANCES = ("bureau_enquete", "conservatoire_piano", "couloir",
+             "demeure_nuit", "escalier", "rue_pluvieuse")
+
+
+def ambiance(graine: int = 0) -> Path | None:
+    """Illustration de lieu, choisie de façon stable pour une graine."""
+    if not AMBIANCES:
+        return None
+    nom = AMBIANCES[graine % len(AMBIANCES)]
+    chemin = DOSSIER_AMBIANCES / f"{nom}.png"
     return chemin if chemin.is_file() else None
 
 

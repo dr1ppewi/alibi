@@ -86,6 +86,23 @@ class TestEnregistrer(unittest.TestCase):
         palmares.enregistrer(Verdict(True, 100, 5, "A"), "t", self.chemin)
         self.assertEqual(len(palmares.lire(self.chemin)), 1)
 
+    def test_chemin_par_defaut_resolu_a_l_appel(self):
+        """`FICHIER` doit être lu à l'appel, pas figé dans la signature.
+
+        Sinon un test ne peut pas rediriger le palmarès vers un fichier
+        temporaire : il écrirait dans les données du joueur. C'est
+        exactement ce qui est arrivé — les tests de la vue laissaient des
+        parties à 0 seconde dans `palmares.json`.
+        """
+        ancien = palmares.FICHIER
+        palmares.FICHIER = self.chemin
+        try:
+            palmares.enregistrer(Verdict(True, 700, 12, "A"), "redirigé")
+            self.assertEqual(len(palmares.lire()), 1)
+            self.assertEqual(palmares.lire()[0]["titre"], "redirigé")
+        finally:
+            palmares.FICHIER = ancien
+
 
 if __name__ == "__main__":
     unittest.main()
