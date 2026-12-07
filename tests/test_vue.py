@@ -214,6 +214,19 @@ class TestVue(unittest.TestCase):
             finally:
                 th.DOSSIER_PORTRAITS = ancien
 
+    def test_ligne_d_attente_effacee(self):
+        """« L'IA invente une affaire… » ne doit pas rester après la génération.
+
+        La ligne annonçait une génération qui est finie ; laissée en place,
+        elle s'affichait au-dessus de l'affaire comme un brouillon oublié.
+        """
+        self.app._lignes.append(
+            ("Système", "L'IA invente une affaire…", "systeme"))
+        self.app._affaire_prete(True, self.app.partie.affaire)
+        restantes = [t for _, t, _ in self.app._lignes
+                     if t.startswith("L'IA invente une affaire")]
+        self.assertEqual(restantes, [])
+
     def test_defilement_au_clavier(self):
         """PageUp / PageDown / Ctrl+Home / Ctrl+End feuillettent la feuille.
 

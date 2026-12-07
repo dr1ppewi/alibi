@@ -908,6 +908,12 @@ class Application:
 
     def _affaire_prete(self, reussi: bool, charge) -> None:
         self._generation = None
+        # La ligne d'attente a fait son temps : elle annonçait une génération
+        # qui est finie, et restait au-dessus de l'affaire comme un brouillon
+        # oublié. Le compteur du champ de saisie la remplaçait déjà pendant
+        # l'attente ; ici, elle n'a plus rien à dire.
+        self._lignes = [ligne for ligne in self._lignes
+                        if not ligne[1].startswith("L'IA invente une affaire")]
         if not reussi:
             self._dire("Système", f"Génération impossible : {charge}")
             return

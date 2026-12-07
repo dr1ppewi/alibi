@@ -225,7 +225,8 @@ def calculer(questions, confrontations, gagne) -> int:
     return max(0, brut + (BONUS_VICTOIRE if gagne else 0))
 
 def potentiel(questions, confrontations) -> int:
-    return max(0, BASE - COUT_QUESTION * questions - COUT_CONFRONTATION * confrontations)
+    return max(0, BASE + BONUS_VICTOIRE
+               - COUT_QUESTION * questions - COUT_CONFRONTATION * confrontations)
 ```
 
 Deux fonctions, deux usages :
@@ -234,6 +235,10 @@ Deux fonctions, deux usages :
 - `potentiel` → le score **encore atteignable**, affiché en direct dans le
   bandeau. C'est ce qui crée la tension : le joueur voit son potentiel fondre à
   chaque question.
+
+`potentiel` inclut le bonus de victoire : c'est le plafond, pas le plancher.
+Sans lui, le bandeau annonçait « POTENTIEL 860 » et le verdict « score final
+1160 » — le joueur dépassait un maximum qu'on venait de lui montrer.
 
 `max(0, ...)` : le score ne descend jamais sous zéro. On peut perdre, pas être
 humilié.

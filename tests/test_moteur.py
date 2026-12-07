@@ -41,7 +41,21 @@ class TestScore(unittest.TestCase):
         self.assertEqual(score.calculer(0, 0, True), 1300)
         self.assertEqual(score.calculer(10, 3, False), 300)
         self.assertEqual(score.calculer(40, 10, False), 0)
-        self.assertEqual(score.potentiel(5, 1), 700)
+
+    def test_potentiel_est_le_plafond(self):
+        """Le potentiel affiché doit être le score qu'on peut encore obtenir.
+
+        Il incluait pas le bonus de victoire : le bandeau annonçait 860 et le
+        verdict 1160, un score au-dessus du maximum montré au joueur.
+        """
+        for questions, confrontations in ((0, 0), (5, 1), (10, 3)):
+            with self.subTest(questions=questions, confrontations=confrontations):
+                self.assertEqual(
+                    score.potentiel(questions, confrontations),
+                    score.calculer(questions, confrontations, True))
+
+    def test_potentiel_ne_descend_pas_sous_zero(self):
+        self.assertEqual(score.potentiel(40, 10), 0)
 
     def test_negatif_refuse(self):
         with self.assertRaises(ValueError):

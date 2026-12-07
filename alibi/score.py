@@ -16,5 +16,11 @@ def calculer(questions: int, confrontations: int, gagne: bool) -> int:
 
 
 def potentiel(questions: int, confrontations: int) -> int:
-    """Score encore atteignable, affiché en direct."""
-    return max(0, BASE - COUT_QUESTION * questions - COUT_CONFRONTATION * confrontations)
+    """Score encore atteignable, affiché en direct.
+
+    Il inclut le bonus de victoire : c'est le plafond, pas le plancher. Sans
+    lui, le bandeau annonçait « POTENTIEL 860 » et le verdict « score final
+    1160 » — le joueur dépassait un maximum qu'on venait de lui montrer.
+    """
+    return max(0, BASE + BONUS_VICTOIRE
+               - COUT_QUESTION * questions - COUT_CONFRONTATION * confrontations)
