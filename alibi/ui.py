@@ -343,70 +343,44 @@ class Application:
                         theme.TAMPON if choisie else theme.FILET_FORT,
                         2 if choisie else 1)
 
-        # Deux régimes. Au-dessus de FICHE_H_DEUX_LIGNES, la fiche est une
-        # photo pleine largeur avec son étiquette de papier dessous. En
-        # dessous — c'est-à-dire à la taille minimale de fenêtre — le portrait
-        # n'a plus que 72 px : on prend le bandeau cadré sur les yeux, et le
-        # nom passe à côté plutôt que dessous.
-        avec_photo = hauteur >= theme.FICHE_H_DEUX_LIGNES
-        if avec_photo:
-            bloc = theme.BLOC_TEXTE_FICHE
-            hauteur_portrait = max(40, hauteur - bloc)
-            portrait = theme.portrait(suspect.nom, hauteur_portrait,
-                                      rang=numero - 1)
-            image = self.toile.image(portrait)
-            if image is not None:
-                self.toile.poser_image(x + 1, y + 1, portrait)
-                hauteur_portrait = image.height()
-            else:
-                self._portrait_absent(x + 1, y + 1, largeur - 2, hauteur_portrait)
-            # L'étiquette de papier commence là où finit le portrait : la
-            # variante choisie peut être plus courte que la place disponible,
-            # et une bande de carton gris restait visible sous le visage.
-            haut_etiquette = min(y + 1 + hauteur_portrait, y + hauteur - bloc)
-            self.toile.rect(x + 1, haut_etiquette, x + largeur - 1,
-                            y + hauteur - 1, theme.PAPIER)
-        else:
-            self._fiche_courte(x, y, numero, suspect, hauteur)
-
-        # numéro sur étiquette
-        self.toile.rect(x + 5, y + 5, x + 27, y + 21, theme.PAPIER)
-        self.toile.texte(x + 8, y + 7, f"{numero:02d}", self._polices.petit,
-                         theme.ENCRE)
+        # Le numéro de dossier occupe la place du portrait. Il n'y a plus
+        # qu'un seul régime : le carton se partage entre le numéro et
+        # l'étiquette de papier, quelle que soit la hauteur.
+        bloc = theme.BLOC_TEXTE_FICHE
+        haut_etiquette = max(y + 1 + 40, y + hauteur - bloc)
+        self._dessiner_numero(x, y, numero, largeur, haut_etiquette - y - 1)
+        self.toile.rect(x + 1, haut_etiquette, x + largeur - 1,
+                        y + hauteur - 1, theme.PAPIER)
 
         # point rouge de sélection
         if choisie:
             self.toile.ovale(x + largeur // 2 - 4, y - 4,
                              x + largeur // 2 + 4, y + 4, theme.TAMPON)
 
-        # nom et rôle, ancrés au bas du carton — pas sous le portrait. La
-        # variante d'image choisie peut être plus courte que la place
-        # disponible ; ancrer sur le bas évite que le rôle soit rogné.
+        # nom et rôle, ancrés au bas du carton. Le rôle est mesuré, pas
+        # supposé : une affaire générée peut en inventer un de trois lignes,
+        # et le nom doit alors remonter d'autant. Le bloc est ancré par le bas
+        # (ancre « sw »), donc il ne déborde jamais du carton.
         #
-        # Le rôle est mesuré, pas supposé : une affaire générée peut en
-        # inventer un de trois lignes, et le nom doit alors remonter d'autant.
-        # Le bloc est ancré par le bas (ancre « sw »), donc il ne déborde
-        # jamais du carton.
-        if avec_photo:
-            # « Bibliothécaire en chef du fonds ancien » mesure 176 px pour
-            # 146 px utiles : sur une ligne, un rôle sur trois était tronqué.
-            # Deux lignes au plus : au-delà, le bloc mangerait le portrait.
-            hauteur_role = self.toile.hauteur_texte(
-                suspect.role, self._polices.role, largeur - 14)
-            if hauteur_role > bloc - 24:
-                role = self.toile.tronquer(suspect.role, self._polices.role,
-                                           largeur - 14)
-                self.toile.texte(x + 7, y + hauteur - 6, role,
-                                 self._polices.role, theme.MACHINE, ancre="sw")
-                hauteur_role = 16
-            else:
-                self.toile.texte(x + 7, y + hauteur - 6, suspect.role,
-                                 self._polices.role, theme.MACHINE,
-                                 ancre="sw", largeur=largeur - 14)
-            self.toile.texte(x + 7, y + hauteur - 6 - hauteur_role - 2,
-                             self.toile.tronquer(suspect.nom, self._polices.nom,
-                                                 largeur - 14),
-                             self._polices.nom, theme.ENCRE, ancre="sw")
+        # « Bibliothécaire en chef du fonds ancien » mesure 176 px pour 146 px
+        # utiles : sur une ligne, un rôle sur trois était tronqué. Deux lignes
+        # au plus ; au-delà, le rôle est coupé plutôt que de manger le numéro.
+        hauteur_role = self.toile.hauteur_texte(
+            suspect.role, self._polices.role, largeur - 14)
+        if hauteur_role > bloc - 24:
+            role = self.toile.tronquer(suspect.role, self._polices.role,
+                                       largeur - 14)
+            self.toile.texte(x + 7, y + hauteur - 6, role,
+                             self._polices.role, theme.MACHINE, ancre="sw")
+            hauteur_role = 16
+        else:
+            self.toile.texte(x + 7, y + hauteur - 6, suspect.role,
+                             self._polices.role, theme.MACHINE,
+                             ancre="sw", largeur=largeur - 14)
+        self.toile.texte(x + 7, y + hauteur - 6 - hauteur_role - 2,
+                         self.toile.tronquer(suspect.nom, self._polices.nom,
+                                             largeur - 14),
+                         self._polices.nom, theme.ENCRE, ancre="sw")
 
         # compteur de questions, en haut à droite du carton, sur une étiquette
         # de papier. Posé sur la ligne du nom, il mangeait la largeur utile et
@@ -431,49 +405,32 @@ class Application:
         self._zones.append((x, y, x + largeur, y + hauteur,
                             f"fiche:{suspect.nom}"))
 
-    def _fiche_courte(self, x: int, y: int, numero: int, suspect,
-                      hauteur: int) -> None:
-        """Fiche compacte : bandeau photo à gauche, nom et rôle à droite.
+    def _dessiner_numero(self, x: int, y: int, numero: int, largeur: int,
+                         hauteur: int) -> None:
+        """Numéro de dossier, à la place du portrait.
 
-        À la taille minimale de fenêtre, le carton ne fait que 112 px de haut.
-        Une photo pleine largeur n'y laisserait qu'une bande de 72 px, et un
-        recadrage par le haut ne montrait que du front. Le bandeau est donc
-        cadré sur les yeux, et le texte passe à côté.
+        Le carton d'une fiche d'enquête porte un numéro, pas un visage : les
+        portraits livrés ne correspondaient de toute façon à aucun suspect
+        d'une affaire générée, et la vue retombait sur un visage de rang —
+        quatre inconnus qui se ressemblaient d'une partie à l'autre.
+
+        Le numéro est centré dans la zone, sur un filet de cadre qui rappelle
+        la vignette d'un procès-verbal. La taille suit la place disponible :
+        grande sur la fiche nominale, réduite à la fenêtre minimale.
         """
-        largeur = theme.FICHE_L
-        hauteur_bandeau = min(72, hauteur - 2)
-        bandeau = theme.bandeau(suspect.nom, rang=numero - 1)
-        image = self.toile.image(bandeau)
-        if image is not None:
-            self.toile.poser_image(x + 1, y + 1, bandeau)
-        else:
-            self._portrait_absent(x + 1, y + 1, largeur - 2, hauteur_bandeau)
-        # étiquette de papier sous le bandeau, jusqu'au bas du carton
-        haut_etiquette = y + 1 + hauteur_bandeau
-        if haut_etiquette < y + hauteur - 1:
-            self.toile.rect(x + 1, haut_etiquette, x + largeur - 1,
-                            y + hauteur - 1, theme.PAPIER)
-        # nom et rôle, centrés dans la bande de papier restante
-        place = y + hauteur - 1 - haut_etiquette
-        haut = haut_etiquette + max(4, (place - 36) // 2)
-        nom = self.toile.tronquer(suspect.nom, self._polices.nom, largeur - 14)
-        self.toile.texte(x + 7, haut, nom, self._polices.nom, theme.ENCRE)
-        role = self.toile.tronquer(suspect.role, self._polices.role,
-                                   largeur - 14)
-        self.toile.texte(x + 7, haut + 20, role, self._polices.role,
-                         theme.MACHINE)
-
-    def _portrait_absent(self, x: int, y: int, largeur: int, hauteur: int) -> None:
-        """Placeholder hachuré : le jeu tourne sans assets."""
-        self.toile.rect(x, y, x + largeur, y + hauteur, theme.PLACEHOLDER)
-        for i in range(0, largeur, 7):
-            self.toile.filet(x + i, y, x + i, y + hauteur,
-                             theme.PLACEHOLDER_TRAIT)
-        cx = x + largeur // 2
-        self.toile.ovale(cx - 26, y + hauteur // 5, cx + 26, y + hauteur // 5 + 52,
-                         theme.PLACEHOLDER_FORME)
-        self.toile.ovale(cx - 44, y + hauteur // 2, cx + 44, y + hauteur + 40,
-                         theme.PLACEHOLDER_FORME)
+        if hauteur < 24:
+            return
+        police = (self._polices.dossier if hauteur >= 90
+                  else self._polices.dossier_petit)
+        centre_x = x + largeur // 2
+        centre_y = y + 1 + hauteur // 2
+        self.toile.texte(centre_x, centre_y, f"{numero:02d}", police,
+                         theme.ENCRE, ancre="center")
+        # filet de cadre, à la distance du chiffre : un carton d'archive
+        marge = 10
+        self.toile.rect(x + marge, y + 1 + marge,
+                        x + largeur - marge, y + 1 + hauteur - marge,
+                        None, theme.FILET)
 
     def _dessiner_boutons(self, x: int, bas: int, largeur: int) -> int:
         """Trois boutons empilés, du bas vers le haut. Renvoie le haut du bloc."""

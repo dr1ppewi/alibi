@@ -177,42 +177,30 @@ class TestVue(unittest.TestCase):
                 self.assertGreaterEqual(contraste(trait, fond), 3.0,
                                         f"{nom} sous 3:1")
 
-    def test_portrait_choisi_selon_la_hauteur(self):
-        """La vue prend la plus grande variante qui tient, jamais plus."""
-        for hauteur in (172, 160, 140, 112, 72):
-            chemin = theme.portrait("Hélène Vasseur", hauteur)
-            self.assertIsNotNone(chemin, f"aucun portrait pour {hauteur} px")
-            image = tk.PhotoImage(file=str(chemin))
-            self.assertLessEqual(image.height(), hauteur)
+    def test_numero_de_dossier_sur_la_fiche(self):
+        """Chaque fiche porte son numéro, à la place du portrait.
 
-    def test_portrait_de_rang_pour_un_nom_inconnu(self):
-        """Une affaire générée invente ses noms : le rang prend le relais."""
-        chemin = theme.portrait("Nom Inventé", 160, rang=2)
-        self.assertIsNotNone(chemin)
-        self.assertIn("Nadia Belkacem", chemin.name)
-
-    def test_portrait_de_secours_sans_assets(self):
-        """Sans `assets/portraits/`, la fiche dessine une silhouette.
-
-        C'est le seul chemin qui permet au jeu de tourner sur une copie sans
-        assets. Il n'était couvert par aucun test : on le vérifie en
-        redirigeant le dossier des portraits vers un répertoire vide.
+        Le numéro est le seul repère visuel du carton : il doit tenir dans la
+        largeur utile, à la taille nominale comme à la taille minimale.
         """
-        import tempfile
-        from alibi import theme as th
+        for hauteur in (theme.FICHE_H, theme.FICHE_H_MIN):
+            with self.subTest(hauteur=hauteur):
+                police = (self.app._polices.dossier if hauteur >= 90
+                          else self.app._polices.dossier_petit)
+                mesure = tkfont.Font(family=police[0], size=police[1],
+                                     weight=police[2])
+                self.assertLessEqual(mesure.measure("04"), theme.FICHE_L - 20,
+                                     "le numéro déborde du carton")
 
-        with tempfile.TemporaryDirectory() as vide:
-            ancien = th.DOSSIER_PORTRAITS
-            th.DOSSIER_PORTRAITS = Path(vide)
-            try:
-                self.assertIsNone(th.portrait("Hélène Vasseur", 160))
-                self.assertIsNone(th.bandeau("Hélène Vasseur"))
-                self.redessiner()
-                # le dessin de secours ne doit pas lever : on vérifie qu'il a
-                # bien posé des items (le canvas n'est pas vide)
-                self.assertGreater(len(self.app.toile.canvas.find_all()), 0)
-            finally:
-                th.DOSSIER_PORTRAITS = ancien
+    def test_fiche_sans_assets(self):
+        """Le jeu doit tourner sur une copie sans assets.
+
+        Les fiches ne chargent plus d'image : c'est ce qui rend le jeu
+        indépendant du dossier `assets/portraits/`. On vérifie que le dessin
+        aboutit quand même.
+        """
+        self.redessiner()
+        self.assertGreater(len(self.app.toile.canvas.find_all()), 0)
 
     def test_ligne_d_attente_effacee(self):
         """« L'IA invente une affaire… » ne doit pas rester après la génération.

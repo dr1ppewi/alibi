@@ -1030,34 +1030,25 @@ haute densité — c'est le prix assumé d'une grille en pixels.
 **Ce défaut ne se voit pas sur un écran à 100 %.** Il n'a été trouvé qu'en
 capturant la fenêtre sur cet écran à 125 %.
 
-## 11.5 — `portrait` — la dégradation propre
+## 11.5 — Le numéro de dossier, à la place du portrait
 
-```python
-def portrait(nom, hauteur=PORTRAITS[0][1], rang=None) -> Path | None:
-    candidats = [nom]
-    if rang is not None and 0 <= rang < len(PORTRAITS_RANG):
-        candidats.append(PORTRAITS_RANG[rang])
-    for suffixe, taille in PORTRAITS:
-        if taille > hauteur:
-            continue
-        for candidat in candidats:
-            chemin = DOSSIER_PORTRAITS / f"{candidat}{suffixe}.png"
-            if chemin.is_file():
-                return chemin
-    return None
-```
+La fiche portait un portrait. Deux problèmes :
 
-Deux raisons à cette signature :
-
-- **Tkinter ne sait pas redimensionner une image.** Le build produit donc
-  cinq hauteurs (172, 160, 140, 112, 72 px) et la vue choisit la plus grande
-  qui tient dans la fiche.
 - **Une affaire générée invente ses noms**, qui ne correspondent à aucun
-  fichier. `rang` (0–3) désigne alors le portrait de même position, pour que
-  chaque fiche reste illustrée.
+  fichier. La vue retombait sur le portrait de même rang : quatre inconnus
+  qui se ressemblaient d'une partie à l'autre.
+- **Tkinter ne sait pas redimensionner une image.** Le build produisait donc
+  cinq hauteurs par portrait (172, 160, 140, 112, 72 px) et un bandeau cadré
+  sur les yeux, pour que la vue choisisse la variante qui tient.
 
-Renvoie `None` si rien ne correspond. L'interface dessine alors un placeholder
-hachuré. **Le jeu tourne avec ou sans assets.**
+Le portrait est remplacé par un **numéro de dossier**, dessiné par
+`_dessiner_numero` : le chiffre au centre, un filet de cadre autour, comme la
+vignette d'un procès-verbal. La police suit la place disponible — 56 pt sur
+la fiche nominale, 24 pt à la taille minimale de fenêtre.
+
+Conséquences : plus d'images à charger, plus de variantes à produire, plus de
+placeholder hachuré, et un seul régime de carton au lieu de deux. **Le jeu
+tourne sans le dossier `assets/portraits/`**, qui n'est plus livré.
 
 ---
 
@@ -1113,7 +1104,8 @@ def tronquer(self, contenu, police, largeur) -> str        # coupe + « … »
 
 **Le cache d'images est obligatoire, pas une optimisation.** Tkinter détruit
 une `PhotoImage` dès que plus aucune référence Python ne la tient : sans
-`self._images`, les portraits disparaîtraient au premier ramasse-miettes.
+`self._images`, les textures, le logo et les tampons disparaîtraient au
+premier ramasse-miettes.
 
 ## 12.3 — La colonne gauche, dessinée du bas vers le haut
 
@@ -1136,21 +1128,22 @@ Les hauteurs ne sont **jamais supposées** : le palmarès est mesuré avec
 `hauteur_texte`, et son préfixe avec `largeur_texte`. À 12 px par ligne
 supposés, il débordait de la colonne — Courier New 9 fait 17 px.
 
-## 12.4 — La fiche suspect, en deux régimes
+## 12.4 — La fiche suspect : un numéro et une étiquette
 
-Au-dessus de `FICHE_H_DEUX_LIGNES` (180 px), la fiche est une photo pleine
-largeur avec son étiquette de papier dessous. En dessous — c'est-à-dire à la
-taille minimale de fenêtre — le portrait n'a plus que 72 px : on prend le
-bandeau cadré sur les yeux, et le nom passe sous le bandeau.
+Le carton se partage en deux : le **numéro de dossier** en haut, l'**étiquette
+de papier** en bas avec le nom et le rôle. Un seul régime, quelle que soit la
+hauteur.
 
 ```python
-avec_photo = hauteur >= theme.FICHE_H_DEUX_LIGNES
-if avec_photo:
-    portrait = theme.portrait(suspect.nom, hauteur_portrait, rang=numero - 1)
-    ...
-else:
-    self._fiche_courte(x, y, numero, suspect, hauteur)
+bloc = theme.BLOC_TEXTE_FICHE
+haut_etiquette = max(y + 1 + 40, y + hauteur - bloc)
+self._dessiner_numero(x, y, numero, largeur, haut_etiquette - y - 1)
+self.toile.rect(x + 1, haut_etiquette, x + largeur - 1,
+                y + hauteur - 1, theme.PAPIER)
 ```
+
+Le numéro est centré dans la zone, sur un filet de cadre. Sa police suit la
+place : 56 pt sur la fiche nominale, 24 pt à la taille minimale.
 
 Le **rôle est mesuré**, pas supposé : une affaire générée peut en inventer un
 de trois lignes. Le bloc est ancré par le bas (`ancre="sw"`), donc il ne

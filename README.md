@@ -95,10 +95,12 @@ Tout est dessiné dans un `Canvas` unique : Tkinter ne sait pas faire de filets
 d'un pixel, de coins nets ni de transparence, et les widgets natifs imposent
 leur propre chrome.
 
-L'interface tourne sans aucun asset : les portraits sont remplacés par un
-placeholder hachuré. Les assets livrés sont préparés par
-`outils/preparer_assets.py` (Pillow, build uniquement — le jeu n'a aucune
-dépendance) et versionnés dans `assets/`.
+Chaque fiche porte un **numéro de dossier** à la place d'un portrait : un
+carton d'enquête porte un numéro, pas un visage, et les quatre portraits
+livrés ne correspondaient de toute façon à aucun suspect d'une affaire
+générée. Les assets restants (textures, logo, icônes, ambiances) sont
+préparés par `outils/preparer_assets.py` (Pillow, build uniquement — le jeu
+n'a aucune dépendance) et versionnés dans `assets/`.
 
 ## Barème
 

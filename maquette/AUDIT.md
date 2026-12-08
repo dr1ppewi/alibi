@@ -64,6 +64,10 @@ retombait sur 140 et laissait 20 px de carton gris sous chaque visage.
 **Correctif** : une variante `_plein` à 160 px exactement, et l'étiquette de
 papier commence là où finit le portrait.
 
+**Depuis, le portrait a été retiré** : la fiche porte un numéro de dossier.
+Ces deux défauts n'ont plus d'objet, et le code qui les corrigeait est parti
+avec les images. Voir §3.11.
+
 ### 1.5 — À la taille minimale, le portrait coupait le visage
 
 À 900 × 660, une fiche ne fait que 112 px de haut : le portrait n'a plus que
@@ -217,13 +221,12 @@ employée pour le libellé des boutons survolés : sur l'aplat d'encre, elle fai
 
 ### 3.7 — Le placeholder de portrait n'était couvert par aucun test
 
-`_portrait_absent()` dessine une silhouette hachurée, utilisée seulement si
-`assets/portraits/` est absent — jamais en pratique, mais c'est ce qui permet
-au jeu de tourner sur une copie sans assets.
+`_portrait_absent()` dessinait une silhouette hachurée, utilisée seulement si
+`assets/portraits/` était absent.
 
-**Correctif** : `test_portrait_de_secours_sans_assets` redirige
-`theme.DOSSIER_PORTRAITS` vers un répertoire vide et vérifie que le dessin
-aboutit.
+**Correctif** : un test redirigeait `theme.DOSSIER_PORTRAITS` vers un
+répertoire vide. **Sans objet depuis §3.11** : la fiche ne charge plus
+d'image, donc il n'y a plus de placeholder.
 
 ### 3.8 — Aucun test ne touchait la vue
 
@@ -232,11 +235,11 @@ palmarès, les prompts et la config — rien sur `ui.py`, `rendu.py` ou
 `theme.py`. Les régressions de mise en page n'étaient attrapées que par une
 capture manuelle.
 
-**Correctif** : `tests/test_vue.py`, 14 tests qui ouvrent une fenêtre
-`withdraw` et vérifient l'échelle DPI, les zones cliquables, la tenue des noms
-et des rôles, les contrastes, le choix du portrait, le champ de saisie, le
-défilement au clavier et la bande réservée au tampon. Le test de la gouttière
-a été vérifié en réintroduisant `GOUTTIERE = 104` : 24 échecs.
+**Correctif** : `tests/test_vue.py`, qui ouvre une fenêtre `withdraw` et
+vérifie l'échelle DPI, les zones cliquables, la tenue des noms et des rôles,
+les contrastes, le numéro de dossier, le champ de saisie, le défilement au
+clavier et la bande réservée au tampon. Le test de la gouttière a été vérifié
+en réintroduisant `GOUTTIERE = 104` : 24 échecs.
 
 ### 3.9 — La graduation éteinte du compteur était invisible
 
@@ -264,11 +267,11 @@ positions. Il est toujours visible, et il bouge.
 
 Vérifié sur captures, aux trois états :
 
-- **Taille par défaut (1120 × 820)** : quatre fiches avec portrait pleine
-  largeur, nom et rôle sur deux lignes, compteur, boutons, aide, palmarès.
-  Rien ne se chevauche, rien n'est tronqué.
-- **Taille minimale (900 × 660)** : bandeaux photo cadrés sur les yeux, noms
-  et rôles lisibles, palmarès et aide toujours visibles.
+- **Taille par défaut (1120 × 820)** : quatre fiches numérotées, nom et rôle
+  sur deux lignes, compteur, boutons, aide, palmarès. Rien ne se chevauche,
+  rien n'est tronqué.
+- **Taille minimale (900 × 660)** : numéros de dossier en petit, noms et
+  rôles lisibles, palmarès et aide toujours visibles.
 - **Verdict** : ligne rouge dans le flux, tampon dans sa bande réservée, nom
   du coupable entièrement lisible.
 - **Défilement** : calé sur un début de ligne en haut, sur une fin de ligne en
@@ -292,6 +295,25 @@ Deux défauts de plus ont été trouvés en vérifiant les captures après ces
 correctifs : la graduation éteinte du compteur (§3.9) et l'indicateur de
 génération qui s'éteignait une seconde sur quatre (§3.10). Tous deux sont
 corrigés et couverts.
+
+### 3.11 — Le portrait ne correspondait à personne
+
+La fiche portait un portrait. Une affaire générée invente ses noms, qui ne
+correspondent à aucun fichier : la vue retombait sur le portrait de même rang.
+Quatre inconnus qui se ressemblaient d'une partie à l'autre, et un dossier
+`assets/portraits/` de 1,1 Mo pour six variantes par visage.
+
+**Correctif** : le portrait est remplacé par un **numéro de dossier**, dessiné
+par `_dessiner_numero` — le chiffre au centre, un filet de cadre autour, comme
+la vignette d'un procès-verbal. La police suit la place : 56 pt sur la fiche
+nominale, 24 pt à la taille minimale.
+
+Ce que cela retire : les deux régimes de carton (`FICHE_H_DEUX_LIGNES`,
+`_fiche_courte`), le placeholder hachuré (`_portrait_absent`), les constantes
+`PORTRAITS`, `PORTRAITS_RANG`, `PORTRAIT_L`, `SUFFIXE_BANDEAU`,
+`DOSSIER_PORTRAITS`, les trois `PLACEHOLDER*`, les fonctions `theme.portrait`
+et `theme.bandeau`, la génération des portraits au build, et le dossier
+`assets/portraits/` lui-même.
 
 **Ce qui reste ouvert** : rien de bloquant. Les cinq icônes inemployées
 (clé, empreinte, enveloppe, loupe, tampon) attendent un écran qui leur donne

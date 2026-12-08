@@ -369,8 +369,8 @@ Tout ce qui suit est produit et versionné dans `assets/`, par
 `outils/preparer_assets.py` (Pillow, build uniquement — le jeu n'a aucune
 dépendance).
 
-- [x] Les 4 portraits (§3.1) → `assets/portraits/`, 6 variantes chacun
-      (172, 160, 140, 112, 72 px et un bandeau 158 × 72 cadré sur les yeux)
+- [ ] Les 4 portraits (§3.1) — **retirés** : la fiche porte un numéro de
+      dossier, pas un visage. Les prompts restent ci-dessus pour mémoire.
 - [x] Les textures de papier (§3.2) → `assets/textures/`, pavées en miroir
 - [x] Le wordmark et les tampons (§3.3) → `assets/logo/`, dont une variante
       composée sur le gris de la copie pour se poser sans rectangle visible

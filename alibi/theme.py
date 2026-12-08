@@ -17,7 +17,6 @@ from .config import RACINE
 
 ASSETS = RACINE / "assets"
 DOSSIER_POLICES = ASSETS / "polices"
-DOSSIER_PORTRAITS = ASSETS / "portraits"
 DOSSIER_ICONES = ASSETS / "icones"
 DOSSIER_AMBIANCES = ASSETS / "ambiances"
 DOSSIER_TEXTURES = ASSETS / "textures"
@@ -57,11 +56,6 @@ JAUGE_ETEINTE = "#7E7160"
 SUR_ENCRE = "#EFE2D0"       # texte sur fond encre
 SUR_KRAFT = "#3B3229"       # libellés sur la bande kraft
 
-# Repli quand un asset manque : le jeu doit rester lisible sans rien.
-PLACEHOLDER = "#CFC4B2"
-PLACEHOLDER_TRAIT = "#B8AC98"
-PLACEHOLDER_FORME = "#A99C88"
-
 # ---------- métriques ----------
 LARGEUR_MIN = 900
 HAUTEUR_MIN = 660
@@ -87,35 +81,7 @@ FICHE_H_MIN = 112          # hauteur plancher : la fenêtre minimale y tient
 # lignes, parce que « Bibliothécaire en chef du fonds ancien » mesure 176 px
 # pour 146 px utiles : sur une ligne, un rôle sur trois était tronqué.
 BLOC_TEXTE_FICHE = 60
-# En dessous de cette hauteur de carton, le bloc à deux lignes ne laisse plus
-# de place à la plus petite variante de portrait (72 px) : on repasse à une
-# ligne, tronquée. N'arrive qu'à la taille minimale de fenêtre.
-FICHE_H_DEUX_LIGNES = 180
 ECART_FICHE = 8
-
-PORTRAIT_L = FICHE_L - 2   # le portrait occupe toute la largeur du carton
-
-# Variantes de portrait préparées au build : (suffixe, hauteur). Tkinter ne
-# sait pas redimensionner une image, donc la vue choisit la plus grande qui
-# tient dans la place disponible.
-#
-# 160 est la hauteur exacte d'une fiche nominale (FICHE_H 220 - BLOC 60).
-# Sans elle, la vue retombait sur 140 et laissait une bande grise de 20 px
-# sous chaque portrait.
-PORTRAITS = (("", 172), ("_plein", 160), ("_moyen", 140), ("_compact", 112),
-             ("_mini", 72))
-
-# Bandeau des fiches courtes : 158 × 72, cadré sur les yeux. À la taille
-# minimale de fenêtre, une fiche ne fait que 112 px de haut ; le portrait
-# n'y a plus que 72 px, et un recadrage par le haut n'y laissait que du front.
-# (Ne pas confondre avec BANDEAU, la hauteur du bandeau d'en-tête.)
-SUFFIXE_BANDEAU = "_bandeau"
-
-# Les quatre portraits livrés. Une affaire générée invente ses propres noms :
-# on retombe alors sur le portrait de même rang, pour que chaque fiche reste
-# illustrée. L'ordre suit celui de la planche de référence.
-PORTRAITS_RANG = ("Hélène Vasseur", "Bastien Roux",
-                  "Nadia Belkacem", "Gaspard Lenoir")
 
 # ---------- polices ----------
 # Chaînes de repli : Archivo Narrow et Courier Prime ne sont pas garanties.
@@ -133,6 +99,11 @@ class Polices:
     chiffre: tuple
     bouton: tuple
     petit: tuple
+    # Le numéro de dossier, qui remplace le portrait sur la fiche. Deux
+    # tailles : la grande pour la fiche nominale, la petite pour la fiche
+    # compacte de la fenêtre minimale.
+    dossier: tuple
+    dossier_petit: tuple
 
 
 def _charger_polices_personnalisees() -> None:
@@ -188,6 +159,8 @@ def polices(racine) -> Polices:
         chiffre=choisir(FAMILLES_MONO, 16, "bold"),
         bouton=choisir(FAMILLES_TITRE, 10, "bold"),
         petit=choisir(FAMILLES_MONO, 9),
+        dossier=choisir(FAMILLES_MONO, 56, "bold"),
+        dossier_petit=choisir(FAMILLES_MONO, 24, "bold"),
     )
 
 
@@ -228,43 +201,6 @@ def geometrie(racine) -> str:
 
 
 # ---------- assets ----------
-def portrait(nom: str, hauteur: int = PORTRAITS[0][1],
-             rang: int | None = None) -> Path | None:
-    """Portrait dont la hauteur tient dans `hauteur`. None si aucun.
-
-    Quatre variantes sont préparées au build. Tkinter ne sait pas redimensionner
-    une image : la vue demande la plus grande qui tient dans la fiche.
-
-    Une affaire générée invente ses noms, donc `nom` ne correspond à aucun
-    fichier. `rang` (0–3) désigne alors le portrait de même position dans
-    l'affaire : chaque fiche reste illustrée, avec un visage stable d'une
-    partie à l'autre.
-    """
-    candidats = [nom]
-    if rang is not None and 0 <= rang < len(PORTRAITS_RANG):
-        candidats.append(PORTRAITS_RANG[rang])
-    for suffixe, taille in PORTRAITS:
-        if taille > hauteur:
-            continue
-        for candidat in candidats:
-            chemin = DOSSIER_PORTRAITS / f"{candidat}{suffixe}.png"
-            if chemin.is_file():
-                return chemin
-    return None
-
-
-def bandeau(nom: str, rang: int | None = None) -> Path | None:
-    """Bandeau 158 × 72 cadré sur les yeux, pour les fiches courtes."""
-    candidats = [nom]
-    if rang is not None and 0 <= rang < len(PORTRAITS_RANG):
-        candidats.append(PORTRAITS_RANG[rang])
-    for candidat in candidats:
-        chemin = DOSSIER_PORTRAITS / f"{candidat}{SUFFIXE_BANDEAU}.png"
-        if chemin.is_file():
-            return chemin
-    return None
-
-
 def icone(nom: str) -> Path | None:
     chemin = DOSSIER_ICONES / f"{nom}.png"
     return chemin if chemin.is_file() else None

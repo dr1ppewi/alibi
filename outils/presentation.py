@@ -267,25 +267,6 @@ def page_couverture(doc: Document) -> list:
     ]))
     elements += [t, Spacer(1, 14 * mm)]
 
-    # bande de portraits : les quatre suspects de la première affaire
-    portraits = [RACINE / "assets" / "portraits" / f"{n}.png"
-                 for n in ("Hélène Vasseur", "Bastien Roux",
-                           "Nadia Belkacem", "Gaspard Lenoir")]
-    if all(p.is_file() for p in portraits):
-        largeur = (LARGEUR_UTILE - 3 * 3 * mm) / 4
-        cellules = [image(p, largeur) for p in portraits]
-        bande = Table([cellules], colWidths=[largeur + 3 * mm] * 4)
-        bande.setStyle(TableStyle([
-            ("LEFTPADDING", (0, 0), (-1, -1), 0),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 3 * mm),
-            ("TOPPADDING", (0, 0), (-1, -1), 0),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-        ]))
-        elements += [bande, Spacer(1, 3 * mm),
-                     P("Les quatre suspects de « Le piano du troisième étage » — "
-                       "portraits générés, livrés dans assets/portraits/.",
-                       "petit")]
-
     elements += [Spacer(1, 12 * mm),
                  P("Version 1.0.0 · décembre 2026 · licence MIT", "petit")]
     return elements
@@ -1030,12 +1011,10 @@ def page_interface(doc: Document) -> list:
                       "except Exception:\n"
                       "    ..."),
                  P("La dégradation sans assets", "h2"),
-                 P("L'interface tourne sans aucun asset : les portraits sont "
-                   "remplacés par un placeholder hachuré, les polices par une "
-                   "chaîne de repli (Archivo Narrow → Arial Narrow → Segoe UI). "
-                   "Déposer des images dans assets/portraits/ nommées "
-                   "&lt;nom du suspect&gt;.png les fait apparaître "
-                   "automatiquement, sans toucher au code.", "corps"),
+                 P("L'interface tourne sans aucun asset : les polices tombent "
+                   "sur une chaîne de repli (Archivo Narrow → Arial Narrow → "
+                   "Segoe UI), et les fiches ne chargent aucune image — elles "
+                   "portent un numéro de dossier, pas un portrait.", "corps"),
                  P("Aucun messagebox", "h2"),
                  P("Tout s'imprime dans le flux de la transcription : les "
                    "erreurs, les verdicts, les scènes. Une boîte de dialogue "
@@ -1069,8 +1048,8 @@ def page_interface_schema(doc: Document) -> list:
                  P("Les métriques de la vue", "h2"),
                  P("Toutes les cotes vivent dans theme.py, aucune n'est écrite "
                    "en dur dans ui.py. La fenêtre se redimensionne : les fiches "
-                   "choisissent la plus grande variante de portrait qui tient "
-                   "dans la hauteur disponible.", "corps"),
+                   "partagent la hauteur disponible, et le numéro de dossier "
+                   "réduit sa police quand la place manque.", "corps"),
                  ]
     lignes = [
         ["<b>BANDEAU</b>", "96", "hauteur du bandeau de procès-verbal"],
@@ -1078,7 +1057,7 @@ def page_interface_schema(doc: Document) -> list:
         ["<b>GOUTTIERE</b>", "104", "colonne d'auteur dans la transcription"],
         ["<b>FICHE_L</b> / <b>FICHE_H</b>", "140 / 220", "taille nominale d'une fiche suspect"],
         ["<b>FICHE_H_MIN</b>", "148", "hauteur plancher : la fenêtre minimale y tient"],
-        ["<b>PORTRAITS</b>", "172 → 88", "quatre variantes préparées au build"],
+        ["<b>BLOC_TEXTE_FICHE</b>", "60", "nom et rôle, ancrés au bas du carton"],
         ["<b>LARGEUR_MIN</b>", "900 × 660", "en dessous, la fenêtre refuse de rétrécir"],
     ]
     elements += [tableau(["Jeton", "Valeur", "Rôle"], lignes,

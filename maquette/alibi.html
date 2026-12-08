@@ -139,18 +139,22 @@ body{
   content:""; position:absolute; top:-5px; left:50%; width:8px; height:8px;
   margin-left:-4px; background:var(--tampon); border-radius:50%;
 }
-.fiche__num{
-  position:absolute; top:5px; left:5px; z-index:2;
-  padding:0 3px; background:var(--papier);
-  font-family:var(--mono); font-size:10px; line-height:1.5; color:var(--encre);
-}
 .fiche__tally{
   position:absolute; top:5px; right:5px; z-index:2;
   display:flex; gap:2px; padding:4px 4px; background:var(--papier);
 }
 .fiche__tally i{display:block; width:3px; height:6px; background:var(--jauge-eteinte);}
 .fiche__tally i.on{background:var(--carbone);}
-.fiche__photo{display:block; width:100%; aspect-ratio:158/172; object-fit:cover; filter:contrast(1.02);}
+/* Le numéro de dossier occupe la place du portrait : un carton d'enquête
+   porte un numéro, pas un visage. Le filet intérieur rappelle la vignette
+   d'un procès-verbal. */
+.fiche__dossier{
+  display:flex; align-items:center; justify-content:center;
+  aspect-ratio:158/160; margin:10px;
+  border:1px solid var(--filet);
+  font-family:var(--mono); font-size:56px; font-weight:700; line-height:1;
+  color:var(--encre); font-variant-numeric:tabular-nums;
+}
 .fiche__nom{
   display:block; padding:5px 7px 0;
   font-size:13px; font-weight:700; line-height:1.15;
@@ -362,33 +366,29 @@ body{
 
       <div class="fiches">
         <button class="fiche" aria-pressed="true">
-          <span class="fiche__num">01</span>
+          <span class="fiche__dossier">01</span>
           <span class="fiche__tally"><i class="on"></i><i></i><i></i><i></i><i></i></span>
-          <img class="fiche__photo" src="../assets/portraits/Hélène Vasseur.png" alt="" />
           <span class="fiche__nom">Hélène Mauvoisin</span>
           <span class="fiche__role">Étudiante en histoire</span>
         </button>
 
         <button class="fiche" aria-pressed="true">
-          <span class="fiche__num">02</span>
+          <span class="fiche__dossier">02</span>
           <span class="fiche__tally"><i class="on"></i><i></i><i></i><i></i><i></i></span>
-          <img class="fiche__photo" src="../assets/portraits/Bastien Roux.png" alt="" />
           <span class="fiche__nom">Raoul Delcourt</span>
           <span class="fiche__role">Gardien de nuit</span>
         </button>
 
         <button class="fiche" aria-pressed="false">
-          <span class="fiche__num">03</span>
+          <span class="fiche__dossier">03</span>
           <span class="fiche__tally"><i></i><i></i><i></i><i></i><i></i></span>
-          <img class="fiche__photo" src="../assets/portraits/Nadia Belkacem.png" alt="" />
           <span class="fiche__nom">Bertrand Vasseur</span>
           <span class="fiche__role">Bibliothécaire en chef du fonds ancien</span>
         </button>
 
         <button class="fiche" aria-pressed="false">
-          <span class="fiche__num">04</span>
+          <span class="fiche__dossier">04</span>
           <span class="fiche__tally"><i></i><i></i><i></i><i></i><i></i></span>
-          <img class="fiche__photo" src="../assets/portraits/Gaspard Lenoir.png" alt="" />
           <span class="fiche__nom">Gaston Rivière</span>
           <span class="fiche__role">Professeur de paléographie</span>
         </button>

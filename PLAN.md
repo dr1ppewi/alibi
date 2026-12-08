@@ -23,12 +23,12 @@ Ce document liste ce qui reste, par ordre de valeur.
 ### Interface
 
 - Refonte complète dans `ui.py` + `theme.py` : bandeau de PV, fiches suspects
-  avec photo et compteur, transcription à gouttière d'auteur, boutons à filet
-  double, verdict tamponné.
+  numérotées avec compteur, transcription à gouttière d'auteur, boutons à
+  filet double, verdict tamponné.
 - Aucun `messagebox` : tout s'imprime dans le flux.
 - Processus DPI-aware : texte net et fenêtre qui tient sur l'écran.
 - Grille de fiches défilante sur fenêtre courte.
-- Dégradation propre sans assets (portraits hachurés).
+- Aucune image dans les fiches : le jeu tourne sans le dossier des portraits.
 
 ### Robustesse
 
@@ -56,8 +56,6 @@ Ce document liste ce qui reste, par ordre de valeur.
 Les prompts sont prêts dans [`maquette/PROMPTS.md`](maquette/PROMPTS.md),
 `assets/` est vide. L'interface fonctionne sans, mais elle est nue.
 
-- [ ] 4 portraits par affaire → `assets/portraits/<nom du suspect>.png`
-      (chargement automatique, aucun code à toucher)
 - [ ] Texture de papier → `assets/textures/papier.png`
 - [ ] Wordmark → `assets/logo/alibi.png`
 - [ ] 6 icônes → `assets/icones/`

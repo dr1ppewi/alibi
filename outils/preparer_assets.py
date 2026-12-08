@@ -44,25 +44,6 @@ def recadrer_couverture(im: Image.Image, taille: tuple[int, int]) -> Image.Image
     return redimensionnee.crop((gauche, haut, gauche + largeur, haut + hauteur))
 
 
-def recadrer_haut(im: Image.Image, taille: tuple[int, int],
-                  biais: float = 0.12) -> Image.Image:
-    """Comme `recadrer_couverture`, mais garde le visage.
-
-    Les variantes compactes d'un portrait rognent le buste, pas la tête : on
-    recadre depuis le haut, avec un léger biais pour ne pas coller le crâne au
-    bord supérieur.
-    """
-    largeur, hauteur = taille
-    ratio = max(largeur / im.width, hauteur / im.height)
-    redimensionnee = im.resize(
-        (max(1, round(im.width * ratio)), max(1, round(im.height * ratio))),
-        Image.LANCZOS)
-    gauche = (redimensionnee.width - largeur) // 2
-    marge = max(0, redimensionnee.height - hauteur)
-    haut = int(marge * biais)
-    return redimensionnee.crop((gauche, haut, gauche + largeur, haut + hauteur))
-
-
 def detourer(im: Image.Image, seuil: int = 150) -> Image.Image:
     """Rend transparent le fond clair d'un dessin à l'encre.
 
@@ -270,40 +251,6 @@ def main() -> int:
     if not SOURCE.is_dir():
         print(f"Source introuvable : {SOURCE}")
         return 1
-
-    # ---------- portraits ----------
-    # Quatre hauteurs, largeur fixe : le portrait occupe toute la largeur du
-    # carton (theme.FICHE_L - 2 = 158). La fiche choisit la plus grande
-    # variante qui tient dans la place disponible.
-    portraits = _dossier("portraits")
-    noms = {
-        "01_helene_vasseur.png": "Hélène Vasseur",
-        "02_bastien_roux.png": "Bastien Roux",
-        "03_nadia_belkacem.png": "Nadia Belkacem",
-        "04_gaspard_lenoir.png": "Gaspard Lenoir",
-    }
-    # 160 = hauteur exacte du portrait dans une fiche nominale
-    # (theme.FICHE_H 220 - theme.BLOC_TEXTE_FICHE 60). Sans cette variante,
-    # la vue retombait sur 140 et laissait une bande grise sous le portrait.
-    variantes = (("", 172), ("_plein", 160), ("_moyen", 140), ("_compact", 112),
-                 ("_mini", 72))
-    for fichier, nom in noms.items():
-        with Image.open(SOURCE / "portraits" / fichier) as im:
-            source = im.convert("RGB")
-            for suffixe, hauteur in variantes:
-                vignette = recadrer_haut(source, (158, hauteur))
-                # léger virage sépia pour coller au papier
-                vignette = ImageChops.multiply(
-                    vignette, Image.new("RGB", vignette.size, (245, 232, 214)))
-                vignette.save(portraits / f"{nom}{suffixe}.png", optimize=True)
-            # Bandeau des fiches courtes : 158 × 72, cadré sur les yeux et non
-            # sur le haut du crâne. Un recadrage haut donnait une bande de
-            # front et de cheveux, le visage coupé au nez.
-            bandeau = recadrer_haut(source, (158, 72), biais=0.30)
-            bandeau = ImageChops.multiply(
-                bandeau, Image.new("RGB", bandeau.size, (245, 232, 214)))
-            bandeau.save(portraits / f"{nom}_bandeau.png", optimize=True)
-    print(f"portraits : {len(noms)} × {len(variantes) + 1} tailles")
 
     # ---------- textures ----------
     textures = _dossier("textures")
